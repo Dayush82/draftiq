@@ -49,7 +49,9 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 ## Decisions
 - Python with a `src/` layout.
 - Environment: conda env `dota2` (Python 3.12, pytest 9.2). Activate with `conda activate dota2`.
-- Phase 1 MVP: CLI prototype, manual input, Pos 5 only, Legend only. Draft = 2 visible enemies + some
+- Phase 1 MVP target position changed to **MID (Pos 2)** (2026-11-09): mid picks late, so more enemy info is
+  known and counters matter more. (Original brief said Pos 5.)
+- Phase 1 MVP: CLI prototype, manual input, Legend only. Draft = 2 visible enemies + some
   allied picks (+ bans). Score uses hand-made **counters (vs enemies) and synergies (with allies)**,
   and every recommendation must be explainable.
 
