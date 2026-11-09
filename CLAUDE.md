@@ -54,8 +54,8 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   and every recommendation must be explainable.
 
 ## Task plan (Phase 1)
-1. Project setup: venv, pyproject.toml, pytest smoke test, first git commit. <- CURRENT
-2. Data representation: heroes, counters, synergies (models.py + JSON + loader + tests).
+1. Project setup: env, pyproject.toml, pytest smoke test, first git commit. DONE (commit 56acd18)
+2. Data representation: heroes, counters, synergies (models.py + JSON + loader + tests). <- NEXT
 3. Scoring algorithm with explanations (engine.py + tests).
 4. CLI input/output.
 
@@ -63,8 +63,12 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 ### 2026-11-09
 - Found the project as an empty scaffold (all files 0 bytes, no commits yet).
 - Created CLAUDE.md; added the project brief and mentoring rules.
-- Defined the MVP; user refined it to 2 enemies + allies (synergy). Gave Task 1 (project setup).
-  **Waiting for the user's implementation.**
+- Defined the MVP; user refined it to 2 enemies + allies (synergy).
+- Task 1 DONE: pyproject.toml (with dev extra), editable install, smoke test passes, .gitignore
+  (__pycache__/, *.egg-info/), first commit. Git identity configured.
+- Learned: reading long error output, `=` vs `==`, warnings matter, tools generate files.
+- Open question to revisit: version is duplicated in pyproject.toml and __init__.py.
+- Next session: start Task 2 (data representation).
 
 ### 2026-11-08
 - Created the folder structure and git repo.
