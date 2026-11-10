@@ -70,7 +70,23 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   (__pycache__/, *.egg-info/), first commit. Git identity configured.
 - Learned: reading long error output, `=` vs `==`, warnings matter, tools generate files.
 - Open question to revisit: version is duplicated in pyproject.toml and __init__.py.
-- Next session: start Task 2 (data representation).
+- Task 2 started. Design decisions made together:
+  - Heroes identified internally by **OpenDota numeric id** (never invent ids). Users type short
+    **aliases** (lowercase; input is lowercased with .lower()). If an alias is ambiguous
+    (e.g. "es" = Earthshaker / Earth Spirit / Ember Spirit) the CLI asks "1) 2) 3)?" and then stores the id.
+  - Position is used only for **filtering** candidates in the MVP. `positions` is a list (e.g. Windranger [1,2,4]).
+    Counters are hero-vs-hero, ignoring lanes (lane matchups belong to Phase 3).
+  - Two data files: `data/opendota_heroes.json` (downloaded, never hand-edited: id, localized_name, ...)
+    + `data/hero_meta.json` (hand-written: aliases, positions, keyed by id). The loader merges them by id.
+- Wrote `scripts/fetch_heroes.py` (uses `requests`; urllib got HTTP 403 from the default User-Agent).
+  Downloaded 127 heroes. Committed (dd4ad37) and pushed.
+- TODO (small, user agreed but not done yet):
+  - add `response.raise_for_status()` to fetch_heroes.py
+  - add "requests" to the dev extra in pyproject.toml
+  - `data/heroes.json` is empty and will be replaced by `hero_meta.json`; delete or rename it
+  - the script path only works when run from the project root (pathlib.Path(__file__)), later
+- **Next session:** finish the TODOs, then create `data/hero_meta.json` for ~10–15 mid heroes
+  (aliases + positions), then write models.py (Hero dataclass) + loader that merges both files + tests.
 
 ### 2026-11-08
 - Created the folder structure and git repo.
