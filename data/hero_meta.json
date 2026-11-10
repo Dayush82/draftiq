@@ -1,0 +1,12 @@
+[
+    { "id": 13,  "positions": [2],       "aliases": [] },
+    { "id": 74,  "positions": [2],       "aliases": ["invo"] },
+    { "id": 76,  "positions": [2],       "aliases": ["outworld", "od"] },
+    { "id": 106, "positions": [1, 2],    "aliases": ["ember"] },
+    { "id": 25,  "positions": [1, 2],    "aliases": [] },
+    { "id": 39,  "positions": [2],       "aliases": ["qop"] },
+    { "id": 126, "positions": [2],       "aliases": ["void", "vs"] },
+    { "id": 34,  "positions": [2],       "aliases": [] },
+    { "id": 49,  "positions": [1, 2, 3], "aliases": ["dk"] },
+    { "id": 113, "positions": [2],       "aliases": ["aw"] }
+]

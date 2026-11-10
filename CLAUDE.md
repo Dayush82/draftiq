@@ -54,6 +54,11 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - Phase 1 MVP: CLI prototype, manual input, Legend only. Draft = 2 visible enemies + some
   allied picks (+ bans). Score uses hand-made **counters (vs enemies) and synergies (with allies)**,
   and every recommendation must be explainable.
+- Phase 1: hand-write `hero_meta.json` for only ~10 mid heroes (2026-11-10). User pushed back on
+  hand-writing positions for all heroes; agreed that in Phase 2 positions should come from data
+  (check STRATZ per-position stats).
+- `hero_meta.json` holds only `id`, `positions`, `aliases` (no copied OpenDota fields). Aliases are
+  shortcuts only; the loader adds the lowercased `localized_name` automatically (2026-11-10).
 
 ## Task plan (Phase 1)
 1. Project setup: env, pyproject.toml, pytest smoke test, first git commit. DONE (commit 56acd18)
