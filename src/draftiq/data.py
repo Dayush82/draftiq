@@ -23,4 +23,6 @@ def load_heroes(opendota_path = "data/opendota_heroes.json",
                 aliases=meta["aliases"] + [name.lower()]
             )
             result[hero_id] = hero
+        else:
+            raise ValueError(f"Hero ID {hero_id} in meta.json not found in opendota_heroes.json")
     return result

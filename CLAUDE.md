@@ -67,6 +67,17 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output.
 
 ## Session log
+### 2026-11-10
+- Finished last session's TODOs: `raise_for_status()` (user tested it with a bad URL, got 404),
+  `requests` in dev extra, deleted `data/heroes.json`.
+- Wrote `data/hero_meta.json` for 10 mids (id, positions, aliases only).
+- `models.py`: `Hero` dataclass (id, name, positions, aliases).
+- `data.py`: `load_heroes()` returns `dict[int, Hero]`, merges both files, adds lowercased name as alias. Works (commit 416c6dd).
+- Learned: dict vs list for lookup by id, `json.load`, dict comprehensions, list + str TypeError,
+  `"w"` mode truncates files, conda env must be `dota2` (ModuleNotFoundError otherwise).
+- Open question: should the loader raise on an unknown id in hero_meta.json instead of skipping silently?
+- **Next:** tests for `load_heroes()` in `tests/test_data.py`, then Task 3 (scoring).
+
 ### 2026-11-09
 - Found the project as an empty scaffold (all files 0 bytes, no commits yet).
 - Created CLAUDE.md; added the project brief and mentoring rules.
