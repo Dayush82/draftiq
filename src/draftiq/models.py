@@ -7,4 +7,9 @@ class Hero:
     positions: list[int]
     aliases: list[str]
 
-
+@dataclass
+class Matchup:
+    hero1: int
+    other: int
+    score: int
+    reason: str
