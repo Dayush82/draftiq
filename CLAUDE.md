@@ -59,14 +59,30 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   (check STRATZ per-position stats).
 - `hero_meta.json` holds only `id`, `positions`, `aliases` (no copied OpenDota fields). Aliases are
   shortcuts only; the loader adds the lowercased `localized_name` automatically (2026-11-10).
+- Loader **raises ValueError** on an id in hero_meta.json that OpenDota doesn't have (fail loudly, 2026-11-11).
+- Tests use pytest `tmp_path` with tiny fake JSON files, never the real `data/` files.
+- Counters/synergies live in a separate `data/matchups.json` (`counters`: hero/vs/score/reason,
+  `synergies`: hero/with/score/reason, score -2..+2). Hand-made, temporary: Phase 2 replaces the numbers
+  with real match data in the same shape. Claude wrote it (data entry, user's call) (2026-11-11).
 
 ## Task plan (Phase 1)
 1. Project setup: env, pyproject.toml, pytest smoke test, first git commit. DONE (commit 56acd18)
-2. Data representation: heroes, counters, synergies (models.py + JSON + loader + tests). <- NEXT
+2. Data representation: heroes (models.py + JSON + loader + tests). DONE. Counters/synergies data <- NEXT
 3. Scoring algorithm with explanations (engine.py + tests).
 4. CLI input/output.
 
 ## Session log
+### 2026-11-11
+- Wrote `tests/test_data.py`: unknown id raises, lowercase name added as alias. 3 tests pass (commit e604b30 + alias test).
+- Loader now raises ValueError on unknown id (if/else).
+- Learned: fixtures (`tmp_path` is a test parameter, not an import), `tmp_path / "x.json"`, `pytest.raises`,
+  red → green, a passing test only proves what it checks (an always-raising loader passed the first test),
+  read the `FAILED ...::name` line, string compare is case-sensitive.
+- User got confused when given several fixes at once: give ONE fix per message.
+- Wrote `data/matchups.json` (6 counters, 3 synergies).
+- User asked "are we going the right direction?" Explained: hand data = known answers to test the engine.
+- **Next:** `Matchup` dataclass + `load_matchups()` + test, then Task 3 scoring.
+
 ### 2026-11-10
 - Finished last session's TODOs: `raise_for_status()` (user tested it with a bad URL, got 404),
   `requests` in dev extra, deleted `data/heroes.json`.

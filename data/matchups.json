@@ -1,0 +1,15 @@
+{
+  "counters": [
+    {"hero": 13, "vs": 35, "score": 2, "reason": "Puck jumps on Sniper and is hard to catch"},
+    {"hero": 39, "vs": 35, "score": 2, "reason": "Queen of Pain blinks onto Sniper"},
+    {"hero": 76, "vs": 17, "score": 2, "reason": "OD's Astral Imprisonment and mana pool punish Storm"},
+    {"hero": 25, "vs": 44, "score": -1, "reason": "Phantom Assassin jumps squishy Lina and dodges with Blur"},
+    {"hero": 34, "vs": 51, "score": -2, "reason": "Clockwerk Hookshots and cogs trap Tinker"},
+    {"hero": 74, "vs": 88, "score": -1, "reason": "Nyx's Mana Burn and Spiked Carapace punish Invoker"}
+  ],
+  "synergies": [
+    {"hero": 13, "with": 7, "score": 2, "reason": "Dream Coil holds enemies together for Echo Slam"},
+    {"hero": 74, "with": 41, "score": 2, "reason": "Invoker combos land on enemies stuck in Chronosphere"},
+    {"hero": 25, "with": 26, "score": 1, "reason": "Lion's stun sets up Light Strike Array and Laguna Blade"}
+  ]
+}
