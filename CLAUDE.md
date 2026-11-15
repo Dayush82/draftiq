@@ -67,11 +67,21 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 
 ## Task plan (Phase 1)
 1. Project setup: env, pyproject.toml, pytest smoke test, first git commit. DONE (commit 56acd18)
-2. Data representation: heroes (models.py + JSON + loader + tests). DONE. Counters/synergies data <- NEXT
-3. Scoring algorithm with explanations (engine.py + tests).
+2. Data representation: heroes (models.py + JSON + loader + tests). DONE. Counters/synergies data + `load_matchups()` DONE.
+3. Scoring algorithm with explanations (engine.py + tests). <- NEXT
 4. CLI input/output.
 
 ## Session log
+### 2026-11-15
+- `load_matchups()` written in data.py (returns `counters, synergies` as lists of `Matchup`). Works on real data.
+- `test_load_matchups` added (checks `.other` mapping for `vs` / `with`). 4 tests pass.
+- Learned: tuple return + unpacking, `data["counters"]` = shape of the JSON file, type hints are not enforced
+  (returned dicts at first), KeyError = key not in dict (`item["hero1"]` vs file key `"hero"`),
+  unsaved file in VS Code, a second `def` with the same name silently replaces the first test,
+  length-only asserts would pass the buggy dict version.
+- Not done yet: test fixture uses float scores (0.5) but `score` is `int` (-2..+2); `hero1` -> `hero` rename still open.
+- **Next:** commit, then Task 3 (scoring in engine.py, `Recommendation` type).
+
 ### 2026-11-11
 - Wrote `tests/test_data.py`: unknown id raises, lowercase name added as alias. 3 tests pass (commit e604b30 + alias test).
 - Loader now raises ValueError on unknown id (if/else).
@@ -81,7 +91,10 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - User got confused when given several fixes at once: give ONE fix per message.
 - Wrote `data/matchups.json` (6 counters, 3 synergies).
 - User asked "are we going the right direction?" Explained: hand data = known answers to test the engine.
-- **Next:** `Matchup` dataclass + `load_matchups()` + test, then Task 3 scoring.
+- `Matchup` dataclass added (hero1, other, score, reason). Suggested renaming hero1 -> hero (user's call).
+  User's first try was a recommendation-shaped class; dropped for now, comes back in Task 3 as `Recommendation`.
+- Started `load_matchups()`: gave skeleton (returns `tuple[list[Matchup], list[Matchup]]`), not written yet.
+- **Next session:** write `load_matchups()` in data.py, test with python -c, add a test, commit. Then Task 3.
 
 ### 2026-11-10
 - Finished last session's TODOs: `raise_for_status()` (user tested it with a bad URL, got 404),

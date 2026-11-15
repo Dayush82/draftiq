@@ -1,6 +1,6 @@
 import json
 import pytest
-from draftiq.data import load_heroes
+from draftiq.data import load_heroes, load_matchups
 
 
 
@@ -25,3 +25,18 @@ def test_name_added_as_aliases(tmp_path):
 
     heroes = load_heroes(od_path, meta_path)
     assert "anti-mage" in heroes[1].aliases
+
+
+def test_load_matchups(tmp_path):
+    matchups_path = tmp_path / "matchups.json"
+    matchups_path.write_text(json.dumps({
+        "counters": [
+            {"hero": 1, "vs": 2, "score": 0.5, "reason": "test reason"}
+        ],
+        "synergies": [
+            {"hero": 1, "with": 3, "score": 0.7, "reason": "test reason"}
+        ]
+    }))
+    counters, synergies = load_matchups(matchups_path)
+    assert counters[0].other == 2
+    assert synergies[0].other == 3

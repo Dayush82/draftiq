@@ -1,5 +1,25 @@
 import json
-from draftiq.models import Hero
+from draftiq.models import Hero, Matchup
+
+
+
+
+def load_matchups(path="data/matchups.json") -> tuple[list[Matchup], list[Matchup]]:
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    counters = []
+    synergies = []
+
+    for item  in data["counters"]:
+        m = Matchup(hero1=item["hero"], other= item["vs"], score=item["score"], reason=item["reason"])
+        counters.append(m)
+
+    for item in data["synergies"]:
+        m = Matchup(hero1=item["hero"], other=item["with"], score=item["score"], reason=item["reason"])
+        synergies.append(m)
+
+    return counters, synergies
 
 def load_heroes(opendota_path = "data/opendota_heroes.json",
     metas_path = "data/hero_meta.json")-> dict[int, Hero]:
