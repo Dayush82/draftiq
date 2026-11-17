@@ -24,3 +24,7 @@ def score_hero(heroid:int, enemies:list[int], allies:list[int], counters:list[Ma
                 score += synergy.score
 
     return score
+
+def top_heroes(candidates: list[int], enemies: list[int], allies: list[int], counters: list[Matchup], synergies: list[Matchup], n: int = 3) -> list[int]:
+    hero_scores = [(hero, score_hero(hero, enemies, allies, counters, synergies)) for hero in candidates if hero not in enemies and hero not in allies]
+    return [hero for hero, score in sorted(hero_scores, key=lambda x: x[1], reverse=True)[:n]]

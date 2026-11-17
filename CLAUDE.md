@@ -68,10 +68,27 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 ## Task plan (Phase 1)
 1. Project setup: env, pyproject.toml, pytest smoke test, first git commit. DONE (commit 56acd18)
 2. Data representation: heroes (models.py + JSON + loader + tests). DONE. Counters/synergies data + `load_matchups()` DONE.
-3. Scoring algorithm with explanations (engine.py + tests). <- NEXT
+3. Scoring algorithm with explanations (engine.py + tests). <- IN PROGRESS: `score_hero` DONE, explanations + ranking next
 4. CLI input/output.
 
 ## Session log
+### 2026-11-16
+- Task 3 started. `score_hero(heroid, enemies, allies, counters, synergies) -> int` written in engine.py:
+  sums the scores of matchups about `heroid` whose `other` is in enemies (counters) / allies (synergies).
+  Verified on real data (Puck vs Sniper + Earthshaker = 4, Tinker vs Clockwerk = -2). Commit d2b2818, pushed.
+- `test_score_hero_adds_counters_and_synergies` in tests/test_engine.py (made-up ids, built `Matchup`
+  objects directly, includes a matchup about another hero that must be ignored). 5 tests pass.
+- Learned: `enemies` holds ids, scores live in the `Matchup` list (loop over matchups, not enemies);
+  `counters` (list) vs `counter` (one item); the sign is already in the data (score is from the hero's
+  point of view, don't subtract counters); engine takes data as parameters and does not import data.py;
+  a test needs a case that should NOT count; hints describe what is passed (`list[int]` for ids).
+- User got frustrated/confused by the type-hint explanation (tables + design tangent about `Hero` vs id).
+  For tiny fixes: just give the exact line and one sentence of why. Answer a yes/no question with yes/no first.
+- A hero with no matchups scores 0, same as a hero whose matchups cancel out (revisit: "neutral" vs "unknown").
+- Not done yet: `score_hero` docstring is inaccurate (says "float", describes counters as hero IDs);
+  float scores in the loader test fixture; `hero1` -> `hero` rename.
+- **Next:** explanations. Return the reasons with the score (`Recommendation` type), then rank candidates.
+
 ### 2026-11-15
 - `load_matchups()` written in data.py (returns `counters, synergies` as lists of `Matchup`). Works on real data.
 - `test_load_matchups` added (checks `.other` mapping for `vs` / `with`). 4 tests pass.
