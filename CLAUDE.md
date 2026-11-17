@@ -68,10 +68,21 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 ## Task plan (Phase 1)
 1. Project setup: env, pyproject.toml, pytest smoke test, first git commit. DONE (commit 56acd18)
 2. Data representation: heroes (models.py + JSON + loader + tests). DONE. Counters/synergies data + `load_matchups()` DONE.
-3. Scoring algorithm with explanations (engine.py + tests). <- IN PROGRESS: `score_hero` DONE, explanations + ranking next
-4. CLI input/output.
+3. Scoring + ranking (engine.py + tests). DONE: `score_hero`, `top_heroes`. Explanations postponed (not dropped).
+4. CLI input/output. <- NEXT
 
 ## Session log
+### 2026-11-17
+- User decided: recommendation = just the top 3 heroes for now. Claude pushed back: explanations are
+  postponed, not dropped (they are what makes DraftIQ more than a win-rate list).
+- `top_heroes(candidates, enemies, allies, counters, synergies, n=3) -> list[int]` in engine.py: skips
+  already-picked heroes (allies/enemies), scores with `score_hero`, sorts high to low, slices `[:n]`.
+- `test_top_heroes_ranks_and_skips_picked`: the picked hero has the highest score and must be excluded. 6 tests pass. Pushed.
+- Learned: filter BEFORE slicing (filter after `[:n]` returns fewer than n); `score_hero` doesn't know
+  what is picked; NameError = forgot to import; save the file in VS Code before checking.
+- Not done yet: bans parameter (user: later); explanations (`Recommendation`); old docstring/float/hero1 items.
+- **Next:** Task 4, CLI: type allies/enemies by alias, print top 3.
+
 ### 2026-11-16
 - Task 3 started. `score_hero(heroid, enemies, allies, counters, synergies) -> int` written in engine.py:
   sums the scores of matchups about `heroid` whose `other` is in enemies (counters) / allies (synergies).
