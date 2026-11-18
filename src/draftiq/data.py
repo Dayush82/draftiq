@@ -29,20 +29,23 @@ def load_heroes(opendota_path = "data/opendota_heroes.json",
     with open(metas_path, "r", encoding="utf-8") as f:
         metas = json.load(f)
 
-    names = {hero["id"]: hero["localized_name"] for hero in heroes_data}
+    open_dota_hero_ids = {hero["id"] for hero in heroes_data}
+    
+    for meta in metas:
+        if meta["id"] not in open_dota_hero_ids:
+            raise ValueError(f"Meta data contains hero ID {meta['id']} which is not present in OpenDota heroes data.")
+
 
     result: dict[int, Hero] = {}
-    for meta in metas:
-        hero_id = meta["id"]
-        if hero_id in names:
-            name = names[hero_id]
-            hero = Hero(
-                id=hero_id,
-                name=name,
-                positions=meta["positions"],
-                aliases=meta["aliases"] + [name.lower()]
-            )
-            result[hero_id] = hero
-        else:
-            raise ValueError(f"Hero ID {hero_id} in meta.json not found in opendota_heroes.json")
+    
+    metas_by_id = {meta["id"]: meta for meta in metas}
+
+    for hero in heroes_data:
+        hero_id = hero["id"]
+        name = hero["localized_name"]
+        meta = metas_by_id.get(hero_id, {})
+        positions = meta.get("positions", [])
+        aliases = meta.get("aliases", [])+[name.lower()]
+     
+        result[hero_id] = Hero(id=hero_id, name=name, positions=positions, aliases=aliases)
     return result
