@@ -1,7 +1,30 @@
 from draftiq.models import Hero
-
+from draftiq.data import load_heroes, load_matchups
+from draftiq.engine import top_heroes
 def find_heroes(text: str, heroes: dict[int, Hero]) -> list[int]:
 
 
     return [hero.id for hero in heroes.values() if text.lower() in hero.aliases]
+def read_heroes(prompt: str, heroes: dict[int, Hero]) -> list[int]:
+    
+    return [hero_id for hero in prompt.split(",") for hero_id in find_heroes(hero.strip(), heroes)]
 
+def id_to_name(hero_id: int, heroes: dict[int, Hero]) -> str:
+    hero = heroes.get(hero_id)
+    return hero.name if hero else "Unknown Hero"
+def main():
+    heroes = load_heroes()
+    counters, synergies = load_matchups()
+    enemies = input("Enter enemy heroes (comma-separated): ")
+    enemy_ids = read_heroes(enemies, heroes)
+    allied_heroes = input("Enter allied heroes (comma-separated): ")
+    allied_ids = read_heroes(allied_heroes, heroes)
+
+    print("Enemy Heroes IDs:", enemy_ids)
+    print("Allied Heroes IDs:", allied_ids)
+    candidates = [hero.id for hero in heroes.values() if 2 in hero.positions]  
+    recommended_heroes = top_heroes(candidates, enemy_ids, allied_ids, counters, synergies)
+
+    print("Top Heroes:", [id_to_name(hero_id, heroes) for hero_id in recommended_heroes])
+if __name__ == "__main__":
+    main()

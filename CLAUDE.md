@@ -72,6 +72,17 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- NEXT
 
 ## Session log
+### 2026-11-18
+- Task 4 started. `find_heroes(text, heroes) -> list[int]` in src/draftiq/cli.py: one-line list comprehension,
+  lowercases `text`, exact match against `hero.aliases` (returns a list because aliases can be ambiguous).
+- `tests/test_cli.py::test_find_heroes` (fake heroes, checks "hero1" -> [1], "es" -> [4]). 7 tests pass. Pushed.
+- Learned: `from draftiq.models import Hero` (not `from draftiq`); dataclass fields use `.`, not `["..."]`;
+  `str == list` is always False, use `in`; lowercase the input, not the list (list has no `.lower()`);
+  `in` on a string is a substring match ("a" matched 4 heroes) so drop the `hero.name` check.
+- User declined (for now) testing the ambiguous case (two heroes sharing "es"). Add it when building the
+  "1) 2)?" prompt in the CLI.
+- **Next:** CLI `main()`: load data, read enemies/allies with `input()`, turn aliases into ids, print top 3.
+
 ### 2026-11-17
 - User decided: recommendation = just the top 3 heroes for now. Claude pushed back: explanations are
   postponed, not dropped (they are what makes DraftIQ more than a win-rate list).
