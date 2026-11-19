@@ -65,11 +65,15 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   `synergies`: hero/with/score/reason, score -2..+2). Hand-made, temporary: Phase 2 replaces the numbers
   with real match data in the same shape. Claude wrote it (data entry, user's call) (2026-11-11).
 
+- Unknown hero name in the CLI: **ask again until it matches** (2026-11-19). Wrong recommendations are
+  worse than a retry. Later: add "Did you mean ...?" with `difflib.get_close_matches`. Planned input checks:
+  unknown name (now), ambiguous alias "1) 2)?", duplicate hero across enemies/allies.
+
 ## Task plan (Phase 1)
 1. Project setup: env, pyproject.toml, pytest smoke test, first git commit. DONE (commit 56acd18)
 2. Data representation: heroes (models.py + JSON + loader + tests). DONE. Counters/synergies data + `load_matchups()` DONE.
 3. Scoring + ranking (engine.py + tests). DONE: `score_hero`, `top_heroes`. Explanations postponed (not dropped).
-4. CLI input/output. <- NEXT
+4. CLI input/output. <- IN PROGRESS: basic CLI works (type draft -> top 3 names)
 
 ## Session log
 ### 2026-11-18
@@ -81,7 +85,18 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   `in` on a string is a substring match ("a" matched 4 heroes) so drop the `hero.name` check.
 - User declined (for now) testing the ambiguous case (two heroes sharing "es"). Add it when building the
   "1) 2)?" prompt in the CLI.
-- **Next:** CLI `main()`: load data, read enemies/allies with `input()`, turn aliases into ids, print top 3.
+- CLI working end to end (commit 15d8c9a): `read_heroes(text, heroes)` splits on "," and flattens with a
+  double-`for` comprehension; `main()` loads data, candidates = heroes with 2 in positions, prints top 3 names.
+- `load_heroes()` now loads ALL 127 OpenDota heroes (meta optional): `metas_by_id.get(id, {})` + `.get(key, [])`
+  defaults; heroes without meta get `positions=[]`, aliases = lowercased name. Meta-id ValueError check moved
+  before the loop (loops over metas). "sniper" as enemy now works -> Puck, QoP, Lina. 7 tests pass. Pushed.
+- Learned: `.strip()`; append vs extend (list of lists); nested comprehension = nested loop in the same order;
+  naming a variable like a function -> UnboundLocalError; positional args must match the signature order;
+  no `if` inside a call's arguments; `x in list_of_dicts` is always False for an int; `dict.get(key, default)`.
+- User liked the simplified loader a lot ("so much better"): simplifying together works well.
+- Not done yet: test for a hero WITHOUT meta (positions [] + name alias); ambiguous-alias test + "1) 2)?" prompt;
+  warn on unknown names (typing "sf" is silently ignored); bans; explanations (`Recommendation`).
+- **Next:** warn about unknown hero names in the CLI, then the ambiguous "1) 2)?" prompt.
 
 ### 2026-11-17
 - User decided: recommendation = just the top 3 heroes for now. Claude pushed back: explanations are

@@ -6,8 +6,19 @@ def find_heroes(text: str, heroes: dict[int, Hero]) -> list[int]:
 
     return [hero.id for hero in heroes.values() if text.lower() in hero.aliases]
 def read_heroes(prompt: str, heroes: dict[int, Hero]) -> list[int]:
+
+    hero_ids = []
+
+    for user_text in prompt.split(","):
+        if not user_text.strip():
+            continue
+        found = find_heroes(user_text.strip(), heroes)
+        while not found:
+            user_text = input("Unknown hero, please input again: ")
+            found = find_heroes(user_text.strip(), heroes)
+        hero_ids.extend(found)        
     
-    return [hero_id for hero in prompt.split(",") for hero_id in find_heroes(hero.strip(), heroes)]
+    return hero_ids
 
 def id_to_name(hero_id: int, heroes: dict[int, Hero]) -> str:
     hero = heroes.get(hero_id)
