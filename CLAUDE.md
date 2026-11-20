@@ -76,7 +76,21 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: basic CLI works (type draft -> top 3 names)
 
 ## Session log
-### 2026-11-19
+### 2026-11-20
+- Duplicate-hero check done. `read_heroes(prompt, heroes, hero_pool: list[int])`: `main()` makes one
+  `hero_pool` list and passes it to both calls (enemies, then allies), so a hero can't be picked twice
+  across or within lists. One loop: `while not found or any(hero_id in hero_pool for hero_id in found)`,
+  with `if not found` -> "Unknown hero", `else` -> "Hero is already taken". Returns only `hero_ids`.
+- Test `test_read_heroes_duplicate` uses `monkeypatch` to fake `input()`; `test_heroes` moved to module
+  level so both CLI tests share it. 8 tests pass.
+- Learned: `extend` with a string adds letters; compare ids not names (aliases, spaces); `x is not in` is a
+  syntax error (`not in`); `[13] in [13]` is False (list vs item) -> `any(...)`; `any([])` is False, so
+  keep `not found`; lists are mutable, so changes inside a function are seen by the caller (no return needed);
+  indentation decides whether a line is inside the `for` loop; variables inside a function aren't visible
+  in other functions.
+- User was feeling burnt out; keep sessions short.
+- **Next:** split parsing from `input()` in `read_heroes` for testability, or the Enter-forever retry escape.
+
 - `read_heroes` rewritten from the nested comprehension to a plain `for` loop (user found the one-liner hard
   to read). Unknown name -> `while not found: input(...)` asks again. Empty names (`""`, `"  "`, `puck,,sniper`)
   are skipped with `if not user_text.strip(): continue`, so "no allies yet" works. Commit 17d3fd1, pushed. 7 tests pass.

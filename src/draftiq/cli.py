@@ -5,7 +5,7 @@ def find_heroes(text: str, heroes: dict[int, Hero]) -> list[int]:
 
 
     return [hero.id for hero in heroes.values() if text.lower() in hero.aliases]
-def read_heroes(prompt: str, heroes: dict[int, Hero]) -> list[int]:
+def read_heroes(prompt: str, heroes: dict[int, Hero], hero_pool: list[int]) -> list[int]:
 
     hero_ids = []
 
@@ -13,10 +13,19 @@ def read_heroes(prompt: str, heroes: dict[int, Hero]) -> list[int]:
         if not user_text.strip():
             continue
         found = find_heroes(user_text.strip(), heroes)
-        while not found:
-            user_text = input("Unknown hero, please input again: ")
+        while not found or any(hero_id in hero_pool for hero_id in found):
+            if not found:
+                user_text = input("Unknown hero, please input again: ")
+                
+            else:
+                user_text = input("Hero is already taken, please input again: ")
             found = find_heroes(user_text.strip(), heroes)
-        hero_ids.extend(found)        
+
+       
+        hero_ids.extend(found)
+        hero_pool.extend(found)
+        
+                    
     
     return hero_ids
 
@@ -24,12 +33,13 @@ def id_to_name(hero_id: int, heroes: dict[int, Hero]) -> str:
     hero = heroes.get(hero_id)
     return hero.name if hero else "Unknown Hero"
 def main():
+    hero_pool = []
     heroes = load_heroes()
     counters, synergies = load_matchups()
     enemies = input("Enter enemy heroes (comma-separated): ")
-    enemy_ids = read_heroes(enemies, heroes)
+    enemy_ids = read_heroes(enemies, heroes, hero_pool)
     allied_heroes = input("Enter allied heroes (comma-separated): ")
-    allied_ids = read_heroes(allied_heroes, heroes)
+    allied_ids = read_heroes(allied_heroes, heroes, hero_pool)
 
     print("Enemy Heroes IDs:", enemy_ids)
     print("Allied Heroes IDs:", allied_ids)
