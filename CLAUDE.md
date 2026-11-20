@@ -76,6 +76,20 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: basic CLI works (type draft -> top 3 names)
 
 ## Session log
+### 2026-11-19
+- `read_heroes` rewritten from the nested comprehension to a plain `for` loop (user found the one-liner hard
+  to read). Unknown name -> `while not found: input(...)` asks again. Empty names (`""`, `"  "`, `puck,,sniper`)
+  are skipped with `if not user_text.strip(): continue`, so "no allies yet" works. Commit 17d3fd1, pushed. 7 tests pass.
+- Learned: nested comprehension = nested loops left to right; `while` not `if` for retries; forgot to call
+  `input()` (string literal -> infinite loop); append vs extend again (nested ids also broke the picked-hero
+  filter in `top_heroes`); `"" is None` is False, use `not text.strip()`.
+- User asked if the code is industry quality. Answer: mostly yes, but `read_heroes` mixes parsing with `input()`
+  (hard to test); `prompt` param should be `text`; run a formatter (`ruff format`).
+- User raised: a hero can't be picked twice (duplicates across enemies/allies). Added to planned input checks.
+- Not done yet: pressing Enter at the retry prompt asks again forever (no escape); split parsing from `input()`
+  and test it; duplicate-hero check; ambiguous "1) 2)?" prompt; bans; explanations (`Recommendation`).
+- **Next:** user picks: split `read_heroes` for testability, or the duplicate-hero check.
+
 ### 2026-11-18
 - Task 4 started. `find_heroes(text, heroes) -> list[int]` in src/draftiq/cli.py: one-line list comprehension,
   lowercases `text`, exact match against `hero.aliases` (returns a list because aliases can be ambiguous).
