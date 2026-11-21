@@ -76,6 +76,22 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: basic CLI works (type draft -> top 3 names)
 
 ## Session log
+### 2026-11-21
+- Retry escape done: typing `SKIP_WORD = "skip"` (module constant in cli.py) at a retry prompt skips that
+  hero; the others in the list are kept. User chose a word over empty Enter (Claude suggested both; user's call).
+  Code: `if user_text == SKIP_WORD: found = []; break`, else `find_heroes(...)`.
+- Tests: `test_read_heroes_skip` ("h1, something" -> [1]) and `test_read_heroes_skip_taken` ("h1, h1" -> [1]).
+  10 tests pass.
+- Learned: `break` leaves the loop but `found` keeps its old value (a skipped taken hero got re-added);
+  `found = True` crashes `extend` (bool not iterable); `found = []` makes `extend` add nothing; each `for`
+  iteration has its own `found`; a test that never reaches the code (both names valid) can't fail, so it
+  tests nothing; typos: `lambda _:`, `test_heroes`, `==` in assert; save the file in VS Code.
+- User got confused by the explanation of "taken vs unknown skip test". When confused: give the exact
+  code with the change marked, one sentence of why.
+- Not done yet: `skip` isn't mentioned in the prompts (user can't discover it); no `.strip().lower()` on
+  the skip check ("Skip " fails); typing `skip` at the FIRST prompt is treated as an unknown hero.
+- **Next:** mention `skip` in the retry prompts + strip/lower, then explanations (`Recommendation`).
+
 ### 2026-11-20
 - Duplicate-hero check done. `read_heroes(prompt, heroes, hero_pool: list[int])`: `main()` makes one
   `hero_pool` list and passes it to both calls (enemies, then allies), so a hero can't be picked twice

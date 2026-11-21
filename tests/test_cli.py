@@ -22,3 +22,17 @@ def test_read_heroes_duplicate(monkeypatch):
     result = read_heroes("h1, h1", test_heroes, hero_pool)
 
     assert result == [1, 2]
+
+def test_read_heroes_skip(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _:"skip")
+    hero_pool = []
+    result = read_heroes("h1, something", test_heroes, hero_pool)
+    assert result == [1]
+
+
+def test_read_heroes_skip_taken(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: "skip")   # was "h2"
+    hero_pool = []
+    result = read_heroes("h1, h1", test_heroes, hero_pool)
+
+    assert result == [1]   # was [1, 2]

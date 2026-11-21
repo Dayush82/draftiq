@@ -1,6 +1,8 @@
 from draftiq.models import Hero
 from draftiq.data import load_heroes, load_matchups
 from draftiq.engine import top_heroes
+
+SKIP_WORD = "skip"
 def find_heroes(text: str, heroes: dict[int, Hero]) -> list[int]:
 
 
@@ -19,7 +21,11 @@ def read_heroes(prompt: str, heroes: dict[int, Hero], hero_pool: list[int]) -> l
                 
             else:
                 user_text = input("Hero is already taken, please input again: ")
-            found = find_heroes(user_text.strip(), heroes)
+            if user_text == SKIP_WORD:
+                found = []
+                break
+            else:
+                found = find_heroes(user_text.strip(), heroes)
 
        
         hero_ids.extend(found)
