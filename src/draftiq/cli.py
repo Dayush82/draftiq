@@ -17,10 +17,10 @@ def read_heroes(prompt: str, heroes: dict[int, Hero], hero_pool: list[int]) -> l
         found = find_heroes(user_text.strip(), heroes)
         while not found or any(hero_id in hero_pool for hero_id in found):
             if not found:
-                user_text = input("Unknown hero, please input again: ")
+                user_text = input(f"Unknown hero, please input again or type {SKIP_WORD} for skip: ").strip().lower()
                 
             else:
-                user_text = input("Hero is already taken, please input again: ")
+                user_text = input(f"Hero is already taken, please input again or type {SKIP_WORD} for skip: ").strip().lower()
             if user_text == SKIP_WORD:
                 found = []
                 break

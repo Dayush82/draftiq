@@ -76,6 +76,15 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: basic CLI works (type draft -> top 3 names)
 
 ## Session log
+### 2026-11-22
+- Retry prompts now show the skip word (f-string) and normalize input with `.strip().lower()` right
+  after `input()`, so " Skip " works at both prompts. Test `test_read_heroes_skip_messy`. 11 tests pass.
+- Learned: `.lower()` on an emptiness check does nothing; f-string needs the `f` prefix or `{SKIP_WORD}`
+  prints literally; save the test file before running pytest.
+- Note: without the fix, the messy test hangs (fake input always returns " Skip ") instead of failing.
+- Still open: typing `skip` at the FIRST prompt is treated as an unknown hero.
+- **Next:** explanations (`Recommendation`), or "Did you mean ...?" with difflib.
+
 ### 2026-11-21
 - Retry escape done: typing `SKIP_WORD = "skip"` (module constant in cli.py) at a retry prompt skips that
   hero; the others in the list are kept. User chose a word over empty Enter (Claude suggested both; user's call).
