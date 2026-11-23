@@ -13,3 +13,10 @@ class Matchup:
     other: int
     score: int
     reason: str
+
+
+@dataclass
+class Recommendation:
+    hero: int
+    score:int
+    reason:list[str]
