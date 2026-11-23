@@ -47,8 +47,8 @@ def main():
     allied_heroes = input("Enter allied heroes (comma-separated): ")
     allied_ids = read_heroes(allied_heroes, heroes, hero_pool)
 
-    print("Enemy Heroes IDs:", enemy_ids)
-    print("Allied Heroes IDs:", allied_ids)
+    print("Enemy heroes:", [id_to_name(hero_id, heroes) for hero_id in enemy_ids])
+    print("Allied heroes:", [id_to_name(hero_id, heroes) for hero_id in allied_ids])
     candidates = [hero.id for hero in heroes.values() if 2 in hero.positions]  
     recommended_heroes = top_heroes(candidates, enemy_ids, allied_ids, counters, synergies)
 
