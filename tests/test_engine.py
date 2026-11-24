@@ -1,4 +1,4 @@
-from draftiq.models import Hero, Matchup
+from draftiq.models import Hero, Matchup, Recommendation
 from draftiq.engine import score_hero, top_heroes
 
 def test_score_hero_adds_counters_and_synergies():
@@ -6,8 +6,9 @@ def test_score_hero_adds_counters_and_synergies():
     synergies = [Matchup(hero1=1, other=3, score=1, reason="test reason")]
     counters.append(Matchup(hero1=9, other=2, score=2, reason="other hero"))
 
-    score = score_hero(1, enemies=[2], allies=[3], counters=counters, synergies=synergies)
-    assert score == 2
+    rec = score_hero(1, enemies=[2], allies=[3], counters=counters, synergies=synergies)
+    assert rec.reason == ["test reason", "test reason"]
+    assert rec.score ==2
 
 def test_top_heroes_ranks_and_skips_picked():
     # hero 1 scores 2, hero 4 scores 1, hero 5 scores 3 BUT is already an ally
@@ -20,4 +21,4 @@ def test_top_heroes_ranks_and_skips_picked():
     result = top_heroes(candidates=[1, 4, 5], enemies=[2], allies=[3, 5],
                         counters=counters, synergies=synergies, n=2)
 
-    assert result == [1, 4]
+    assert result == [Recommendation(hero=1, score=2, reason=['x']), Recommendation(hero=4, score=1, reason=['x'])]
