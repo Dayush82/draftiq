@@ -76,6 +76,18 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: basic CLI works (type draft -> top 3 names)
 
 ## Session log
+### 2026-11-23
+- `Recommendation` dataclass in models.py: `hero: int`, `score: int`, `reason: list[str]` (commit 7ab6391).
+  User first tried hero1/hero2/reason (= a Matchup again), then split counter/synergy reasons as `str`;
+  settled on one list. Plural rename `reason` -> `reasons` suggested, not done (user's call).
+- CLI prints picked enemies/allies by name instead of ids (commit 47d3056). Pushed. 11 tests pass.
+- Learned: a dataclass is only the shape, nothing creates a `Recommendation` until code calls it;
+  `[a, b for x in ...]` is a SyntaxError; can't unpack two values from a function that returns one list.
+- User got confused by "diff is empty" wording. Say plainly: "the change isn't in the file yet" + exact code.
+- Open design question (asked, not answered): should `score_hero` return a `Recommendation`, or a new
+  function build it?
+- **Next:** answer that question, then make scoring collect reasons and print them in the CLI.
+
 ### 2026-11-22
 - Retry prompts now show the skip word (f-string) and normalize input with `.strip().lower()` right
   after `input()`, so " Skip " works at both prompts. Test `test_read_heroes_skip_messy`. 11 tests pass.

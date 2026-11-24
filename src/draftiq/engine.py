@@ -1,7 +1,7 @@
-from draftiq.models import Matchup
+from draftiq.models import Matchup, Recommendation
 
 
-def score_hero(heroid:int, enemies:list[int], allies:list[int], counters:list[Matchup], synergies:list[Matchup]) -> int:
+def score_hero(heroid:int, enemies:list[int], allies:list[int], counters:list[Matchup], synergies:list[Matchup]) -> Recommendation:
     """
     Score a hero based on the enemies and allies present in the game.
 
@@ -13,18 +13,21 @@ def score_hero(heroid:int, enemies:list[int], allies:list[int], counters:list[Ma
     :return: A float score representing the effectiveness of the hero in the current game context.
     """
     score = 0
+    reason = []
     for counter in counters:
         if heroid == counter.hero1:
             if counter.other in enemies:
                 score += counter.score
+                reason.append(counter.reason)
 
     for synergy in synergies:
         if heroid == synergy.hero1:
             if synergy.other in allies:
                 score += synergy.score
+                reason.append(synergy.reason)
 
-    return score
+    return Recommendation(heroid, score, reason)
 
 def top_heroes(candidates: list[int], enemies: list[int], allies: list[int], counters: list[Matchup], synergies: list[Matchup], n: int = 3) -> list[int]:
-    hero_scores = [(hero, score_hero(hero, enemies, allies, counters, synergies)) for hero in candidates if hero not in enemies and hero not in allies]
-    return [hero for hero, score in sorted(hero_scores, key=lambda x: x[1], reverse=True)[:n]]
+    recs = [score_hero(hero, enemies, allies, counters, synergies) for hero in candidates if hero not in enemies and hero not in allies]
+    return sorted(recs, key=lambda rec: rec.score, reverse=True)[:n]
