@@ -1,4 +1,4 @@
-from draftiq.models import Hero
+from draftiq.models import Hero, Recommendation
 from draftiq.data import load_heroes, load_matchups
 from draftiq.engine import top_heroes
 
@@ -38,7 +38,7 @@ def read_heroes(prompt: str, heroes: dict[int, Hero], hero_pool: list[int]) -> l
 def id_to_name(hero_id: int, heroes: dict[int, Hero]) -> str:
     hero = heroes.get(hero_id)
     return hero.name if hero else "Unknown Hero"
-def print_rec_heroes(recommendations, heroes):
+def print_rec_heroes(recommendations: list[Recommendation], heroes: dict[int, Hero]) -> None:
     print("Top Heroes:")
     for recommendation in recommendations:
         name = id_to_name(recommendation.hero, heroes)
