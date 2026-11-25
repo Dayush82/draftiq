@@ -38,6 +38,17 @@ def read_heroes(prompt: str, heroes: dict[int, Hero], hero_pool: list[int]) -> l
 def id_to_name(hero_id: int, heroes: dict[int, Hero]) -> str:
     hero = heroes.get(hero_id)
     return hero.name if hero else "Unknown Hero"
+def print_rec_heroes(recommendations, heroes):
+    print("Top Heroes:")
+    for recommendation in recommendations:
+        name = id_to_name(recommendation.hero, heroes)
+        score = recommendation.score
+        reasons = recommendation.reason
+        print("Hero name:",name)
+        print("Score: ", score)
+        for reason in reasons:
+            print("Reason:", reason)
+
 def main():
     hero_pool = []
     heroes = load_heroes()
@@ -50,8 +61,10 @@ def main():
     print("Enemy heroes:", [id_to_name(hero_id, heroes) for hero_id in enemy_ids])
     print("Allied heroes:", [id_to_name(hero_id, heroes) for hero_id in allied_ids])
     candidates = [hero.id for hero in heroes.values() if 2 in hero.positions]  
-    recommended_heroes = top_heroes(candidates, enemy_ids, allied_ids, counters, synergies)
+    recommendations = top_heroes(candidates, enemy_ids, allied_ids, counters, synergies)
 
-    print("Top Heroes:", [id_to_name(hero_id, heroes) for hero_id in recommended_heroes])
+    print_rec_heroes(recommendations, heroes)
+   
+    
 if __name__ == "__main__":
     main()

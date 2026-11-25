@@ -15,6 +15,8 @@ Senior engineer, mentor and tutor. **Do not build the project for the user.** Th
 8. After proposing a task, **wait for the user's implementation** before continuing.
 9. **Keep replies SHORT.** One small step per message. No big tables or long lists. The user said long
    replies confuse them. Give more detail only when asked.
+10. **No code until ~10 attempts** (user's rule, 2026-11-24). When they're stuck or say "what?", explain it
+    differently (analogy, plain words, a hint or question) instead of giving the solution.
 
 ## About the user
 Third-year Software Engineering & Management student, University of Gothenburg. Knows Python/Java/C/C++,
@@ -76,6 +78,19 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: basic CLI works (type draft -> top 3 names)
 
 ## Session log
+### 2026-11-24
+- `score_hero` now returns `Recommendation(heroid, score, reason)` (collects `.reason` with `append`);
+  `top_heroes` returns `list[Recommendation]` sorted by `rec.score`. Tests updated (top_heroes test compares
+  whole `Recommendation` objects, user's idea, stronger than ids only). 11 tests pass.
+  Commits 889abc3 (tests only, engine.py was forgotten) + 58e8acc (engine). Pushed.
+- Learned: `extend` with a string adds letters (again); a tuple/list has no `.score`, only each card does;
+  dataclasses compare field by field with `==`; NameError = missing import; check `git status` before committing.
+- User set the rule: no code until ~10 tries. The "coach sorting cards, not notes" analogy worked.
+- Not done yet: `top_heroes` signature still says `-> list[int]`; `score_hero` docstring still says float;
+  `reason` -> `reasons` rename (user's call).
+- **CLI is broken now**: `main()` passes `Recommendation`s to `id_to_name`.
+- **Next:** fix the CLI to print each hero's name + reasons (user's task, no code given).
+
 ### 2026-11-23
 - `Recommendation` dataclass in models.py: `hero: int`, `score: int`, `reason: list[str]` (commit 7ab6391).
   User first tried hero1/hero2/reason (= a Matchup again), then split counter/synergy reasons as `str`;
