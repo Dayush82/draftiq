@@ -28,6 +28,6 @@ def score_hero(heroid:int, enemies:list[int], allies:list[int], counters:list[Ma
 
     return Recommendation(heroid, score, reason)
 
-def top_heroes(candidates: list[int], enemies: list[int], allies: list[int], counters: list[Matchup], synergies: list[Matchup], n: int = 3) -> list[int]:
+def top_heroes(candidates: list[int], enemies: list[int], allies: list[int], counters: list[Matchup], synergies: list[Matchup], n: int = 3) -> list[Recommendation]:
     recs = [score_hero(hero, enemies, allies, counters, synergies) for hero in candidates if hero not in enemies and hero not in allies]
     return sorted(recs, key=lambda rec: rec.score, reverse=True)[:n]
