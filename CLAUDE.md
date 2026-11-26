@@ -75,9 +75,35 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 1. Project setup: env, pyproject.toml, pytest smoke test, first git commit. DONE (commit 56acd18)
 2. Data representation: heroes (models.py + JSON + loader + tests). DONE. Counters/synergies data + `load_matchups()` DONE.
 3. Scoring + ranking (engine.py + tests). DONE: `score_hero`, `top_heroes`. Explanations postponed (not dropped).
-4. CLI input/output. <- IN PROGRESS: basic CLI works (type draft -> top 3 names)
+4. CLI input/output. <- IN PROGRESS: CLI works (type draft -> top 3 with score + reasons), output tested with capsys
 
 ## Session log
+### 2026-11-26
+- Decided: `print_rec_heroes` keeps printing (user: `main()` should only call it). Tested with pytest's
+  `capsys` instead of returning a string. `test_print_rec_heroes` in test_cli.py. 12 tests pass.
+- Learned: `capsys.readouterr().out` = printed text; a `"..."` string can't span lines, use `\n`;
+  `print("Score: ", x)` gives two spaces (print adds one between args); NameError = missing import;
+  class vs instance ("cookie cutter vs cookie"), keep it in a variable; `5` vs `[5]` for a one-item list.
+- ~7 attempts, no solution code given. "Cookie cutter" and "5 vs [5]" explanations worked.
+- Not done yet: `rec` holds a list, so `recs` is a better name; `score_hero` docstring says float;
+  `reason` -> `reasons` rename; f-string format polish.
+- **Next:** commit the test, then the f-string polish (`Puck (score 4)` / `  - reason`), updating the test.
+
+### 2026-11-25
+- CLI fixed: new `print_rec_heroes(recommendations: list[Recommendation], heroes: dict[int, Hero]) -> None`
+  in cli.py prints name, score and each reason (plain `for` loop + inner loop over reasons). Commits 7ff679b,
+  0644625. `top_heroes` hint fixed to `-> list[Recommendation]`. 11 tests pass.
+- Learned: a dataclass has named fields, not `[0]` slots; one item per comprehension (several lines per hero
+  -> plain `for` loop); indentation must line up inside a function; commas between print args; functions are
+  "separate rooms" (pass `heroes` as a parameter); `list[X]` = "a list of X"; `-> None` for print-only
+  functions; import `Recommendation` next to `Hero`.
+- User first said print-only functions don't need type hints; Claude pushed back (hints help the reader +
+  autocomplete); user added them. The picture `[ card, card, card ]` -> `list[ ??? ]` worked after two "what?".
+- Design question asked, not answered: should `print_rec_heroes` print, or return a string (testability)?
+- Not done yet: no test for the output; `score_hero` docstring still says float; `reason` -> `reasons`
+  rename; nicer format `Puck (score 4)` / `  - reason` with f-strings.
+- **Next:** decide print vs return string, then test the output (or the f-string polish).
+
 ### 2026-11-24
 - `score_hero` now returns `Recommendation(heroid, score, reason)` (collects `.reason` with `append`);
   `top_heroes` returns `list[Recommendation]` sorted by `rec.score`. Tests updated (top_heroes test compares

@@ -1,6 +1,6 @@
 import pytest
-from draftiq.cli import find_heroes, read_heroes
-from draftiq.models import Hero
+from draftiq.cli import find_heroes, read_heroes, print_rec_heroes
+from draftiq.models import Hero, Recommendation
 
 
 test_heroes = {
@@ -42,3 +42,12 @@ def test_read_heroes_skip_messy(monkeypatch):
     hero_pool = []
     result = read_heroes("h1, something", test_heroes, hero_pool)
     assert result == [1]
+
+
+def test_print_rec_heroes(capsys):
+    rec = [Recommendation(hero=2, score=3, reason=["counters Hero1", "good with EarthShaker"])]
+    print_rec_heroes(rec, test_heroes)
+    result = capsys.readouterr().out
+
+    assert result == "Top Heroes:\nHero name: Hero2\nScore:  3\nReason: counters Hero1\nReason: good with EarthShaker\n"
+
