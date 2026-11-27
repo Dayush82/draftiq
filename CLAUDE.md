@@ -78,6 +78,14 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: CLI works (type draft -> top 3 with score + reasons), output tested with capsys
 
 ## Session log
+### 2026-11-27
+- f-string polish done: `print_rec_heroes` prints `Puck (score 4)` + `  - reason`. Test updated first (red),
+  then code (green). 12 tests pass. Claude wrote both edits: user knew the answer and called it a "manual thing"
+  they didn't want to type (user's call, overrides the ~10-tries rule for trivial edits).
+- Not committed yet.
+- Still open: `recs` naming; `score_hero` docstring says float; `reason` -> `reasons` rename.
+- **Next:** commit, then pick: `reason` -> `reasons` rename, or "Did you mean ...?" with difflib.
+
 ### 2026-11-26
 - Decided: `print_rec_heroes` keeps printing (user: `main()` should only call it). Tested with pytest's
   `capsys` instead of returning a string. `test_print_rec_heroes` in test_cli.py. 12 tests pass.
@@ -87,7 +95,8 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - ~7 attempts, no solution code given. "Cookie cutter" and "5 vs [5]" explanations worked.
 - Not done yet: `rec` holds a list, so `recs` is a better name; `score_hero` docstring says float;
   `reason` -> `reasons` rename; f-string format polish.
-- **Next:** commit the test, then the f-string polish (`Puck (score 4)` / `  - reason`), updating the test.
+- Committed + pushed (6278728).
+- **Next:** the f-string polish (`Puck (score 4)` / `  - reason`), updating the test.
 
 ### 2026-11-25
 - CLI fixed: new `print_rec_heroes(recommendations: list[Recommendation], heroes: dict[int, Hero]) -> None`
