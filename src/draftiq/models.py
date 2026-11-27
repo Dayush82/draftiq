@@ -11,12 +11,13 @@ class Hero:
 class Matchup:
     hero1: int
     other: int
-    score: int
+    score: float
+    games_played: int
     reason: str
 
 
 @dataclass
 class Recommendation:
     hero: int
-    score:int
+    score:float
     reasons:list[str]

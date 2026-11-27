@@ -12,11 +12,11 @@ def load_matchups(path="data/matchups.json") -> tuple[list[Matchup], list[Matchu
     synergies = []
 
     for item  in data["counters"]:
-        m = Matchup(hero1=item["hero"], other= item["vs"], score=item["score"], reason=item["reason"])
+        m = Matchup(hero1=item["hero"], other= item["vs"], score=item["score"], reason=item["reason"], games_played = item.get("games_played", 0))
         counters.append(m)
 
     for item in data["synergies"]:
-        m = Matchup(hero1=item["hero"], other=item["with"], score=item["score"], reason=item["reason"])
+        m = Matchup(hero1=item["hero"], other=item["with"], score=item["score"], reason=item["reason"], games_played = item.get("games_played", 0))
         synergies.append(m)
 
     return counters, synergies
