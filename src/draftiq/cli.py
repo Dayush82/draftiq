@@ -1,6 +1,7 @@
 from draftiq.models import Hero, Recommendation
 from draftiq.data import load_heroes, load_matchups
 from draftiq.engine import top_heroes
+import difflib
 
 SKIP_WORD = "skip"
 def find_heroes(text: str, heroes: dict[int, Hero]) -> list[int]:
@@ -17,14 +18,20 @@ def read_heroes(prompt: str, heroes: dict[int, Hero], hero_pool: list[int]) -> l
         found = find_heroes(user_text.strip(), heroes)
         while not found or any(hero_id in hero_pool for hero_id in found):
             if not found:
-                user_text = input(f"Unknown hero, please input again or type {SKIP_WORD} for skip: ").strip().lower()
+                did_you_mean = difflib.get_close_matches(user_text, [alias for hero in heroes.values() for alias in hero.aliases ])
+                if did_you_mean == []:
+                    user_text = input(f"Unknown hero, please input again or type {SKIP_WORD} for skip: ").strip().lower()
+                else:
+                    user_text = input(f"Did you mean {did_you_mean}?. if its yes type enter y if not enter n").strip().lower()
+                    if user_text == "y":
+                        found = find_heroes(did_you_mean[0], heroes)
                 
             else:
                 user_text = input(f"Hero is already taken, please input again or type {SKIP_WORD} for skip: ").strip().lower()
-            if user_text == SKIP_WORD:
+            if user_text == SKIP_WORD or user_text == "n":
                 found = []
                 break
-            else:
+            elif user_text !="y":
                 found = find_heroes(user_text.strip(), heroes)
 
        
@@ -63,6 +70,8 @@ def main():
     recommendations = top_heroes(candidates, enemy_ids, allied_ids, counters, synergies)
 
     print_rec_heroes(recommendations, heroes)
+
+
    
     
 if __name__ == "__main__":

@@ -51,3 +51,8 @@ def test_print_rec_heroes(capsys):
 
     assert result == "Top Heroes:\nHero2 (score 3)\n  - counters Hero1\n  - good with EarthShaker\n"
 
+def test_read_heroes_did_you_mean(monkeypatch):
+    monkeypatch.setattr("builtins.input", lambda _: "y")
+    hero_pool = []
+    result = read_heroes("h1, esk", test_heroes, hero_pool)
+    assert result == [1, 4]
