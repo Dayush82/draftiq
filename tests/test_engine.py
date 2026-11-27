@@ -7,7 +7,7 @@ def test_score_hero_adds_counters_and_synergies():
     counters.append(Matchup(hero1=9, other=2, score=2, reason="other hero"))
 
     rec = score_hero(1, enemies=[2], allies=[3], counters=counters, synergies=synergies)
-    assert rec.reason == ["test reason", "test reason"]
+    assert rec.reasons == ["test reason", "test reason"]
     assert rec.score ==2
 
 def test_top_heroes_ranks_and_skips_picked():
@@ -21,4 +21,4 @@ def test_top_heroes_ranks_and_skips_picked():
     result = top_heroes(candidates=[1, 4, 5], enemies=[2], allies=[3, 5],
                         counters=counters, synergies=synergies, n=2)
 
-    assert result == [Recommendation(hero=1, score=2, reason=['x']), Recommendation(hero=4, score=1, reason=['x'])]
+    assert result == [Recommendation(hero=1, score=2, reasons=['x']), Recommendation(hero=4, score=1, reasons=['x'])]

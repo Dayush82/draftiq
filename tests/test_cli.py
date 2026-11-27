@@ -45,7 +45,7 @@ def test_read_heroes_skip_messy(monkeypatch):
 
 
 def test_print_rec_heroes(capsys):
-    rec = [Recommendation(hero=2, score=3, reason=["counters Hero1", "good with EarthShaker"])]
+    rec = [Recommendation(hero=2, score=3, reasons=["counters Hero1", "good with EarthShaker"])]
     print_rec_heroes(rec, test_heroes)
     result = capsys.readouterr().out
 

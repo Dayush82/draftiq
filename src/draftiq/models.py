@@ -19,4 +19,4 @@ class Matchup:
 class Recommendation:
     hero: int
     score:int
-    reason:list[str]
+    reasons:list[str]

@@ -43,7 +43,7 @@ def print_rec_heroes(recommendations: list[Recommendation], heroes: dict[int, He
     for recommendation in recommendations:
         name = id_to_name(recommendation.hero, heroes)
         score = recommendation.score
-        reasons = recommendation.reason
+        reasons = recommendation.reasons
         print(f"{name} (score {score})")
         for reason in reasons:
             print(f"  - {reason}")
