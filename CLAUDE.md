@@ -70,6 +70,9 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - Unknown hero name in the CLI: **ask again until it matches** (2026-11-19). Wrong recommendations are
   worse than a retry. Later: add "Did you mean ...?" with `difflib.get_close_matches`. Planned input checks:
   unknown name (now), ambiguous alias "1) 2)?", duplicate hero across enemies/allies.
+- Phase 2 score = **win rate - 0.5** as a float (e.g. 173/320 -> +0.04), not bucketed into -2..+2 (bucketing
+  throws away information; the scale only existed for hand-writing). Keep `games_played` for trust / a later
+  minimum-games rule (overfitting on tiny samples) (2026-11-27, user chose score + games).
 
 ## Task plan (Phase 1)
 1. Project setup: env, pyproject.toml, pytest smoke test, first git commit. DONE (commit 56acd18)
@@ -93,7 +96,15 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   alias); Python's `elif` (not `else if`); `found` must hold ids, not aliases; trace the code after each answer.
 - Not done yet: prompt shows `['puck']` (list) and no space before the input; only the first suggestion is used.
 - **Phase 1 basically done.** User asked when the "actual AI" starts: explained Phase 2 (real data) + baseline first.
-- **Next:** Phase 2, real data from OpenDota.
+- **Phase 2 started.** OpenDota `GET /api/heroes/{id}/matchups` gives per enemy `hero_id, games_played, wins`
+  (Puck: 126 rows, a few hundred games each). No synergy endpoint seen yet.
+- `Matchup.score: float` + `games_played: int`; loader uses `item.get("games_played", 0)` (0 = hand-made, no real
+  games); `Recommendation.score: float`. 13 tests pass. Pushed 74f5536.
+- Learned: `dict.get(key, default)` (locker analogy worked); games belong to a Matchup, not a Hero; save the
+  right file (edited data.py instead of test_engine.py).
+- User asked whether the pipeline is wasted if AI comes later. Explained: AI only replaces `score_hero`; the rest
+  stays, and `score_hero` with real data is the baseline to beat. "Car engine" + Dota draft example helped.
+- **Next:** `scripts/fetch_matchups.py`: download matchups for the mid heroes into a data file (data separate from code).
 
 ### 2026-11-26
 - Decided: `print_rec_heroes` keeps printing (user: `main()` should only call it). Tested with pytest's
