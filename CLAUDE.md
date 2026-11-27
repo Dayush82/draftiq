@@ -82,9 +82,18 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - f-string polish done: `print_rec_heroes` prints `Puck (score 4)` + `  - reason`. Test updated first (red),
   then code (green). 12 tests pass. Claude wrote both edits: user knew the answer and called it a "manual thing"
   they didn't want to type (user's call, overrides the ~10-tries rule for trivial edits).
-- Not committed yet.
-- Still open: `recs` naming; `score_hero` docstring says float; `reason` -> `reasons` rename.
-- **Next:** commit, then pick: `reason` -> `reasons` rename, or "Did you mean ...?" with difflib.
+- Committed + pushed (24806f8).
+- `Recommendation.reason` -> `reasons` (user changed models.py, Claude renamed the rest; `Matchup.reason`
+  stays singular). Learned: renaming a field breaks every `reason=` keyword caller; tests catch it. c18db14.
+- Still open: `recs` naming; `score_hero` docstring says float.
+- "Did you mean ...?" done (user wrote it, ~10 tries): `difflib.get_close_matches` over ALL aliases (flat
+  double-`for` list), `y` -> `find_heroes(did_you_mean[0], heroes)`, `n` -> skip like `skip`, `elif user_text != "y"`
+  keeps the suggestion from being overwritten. Test `test_read_heroes_did_you_mean` ("h1, esk" -> [1, 4]). 13 tests pass.
+- Learned: `difflib` is case-sensitive (`pukc` vs `Puck`); comprehension `for`s go left to right (hero before
+  alias); Python's `elif` (not `else if`); `found` must hold ids, not aliases; trace the code after each answer.
+- Not done yet: prompt shows `['puck']` (list) and no space before the input; only the first suggestion is used.
+- **Phase 1 basically done.** User asked when the "actual AI" starts: explained Phase 2 (real data) + baseline first.
+- **Next:** Phase 2, real data from OpenDota.
 
 ### 2026-11-26
 - Decided: `print_rec_heroes` keeps printing (user: `main()` should only call it). Tested with pytest's
