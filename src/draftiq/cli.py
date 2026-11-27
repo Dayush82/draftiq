@@ -44,10 +44,9 @@ def print_rec_heroes(recommendations: list[Recommendation], heroes: dict[int, He
         name = id_to_name(recommendation.hero, heroes)
         score = recommendation.score
         reasons = recommendation.reason
-        print("Hero name:",name)
-        print("Score: ", score)
+        print(f"{name} (score {score})")
         for reason in reasons:
-            print("Reason:", reason)
+            print(f"  - {reason}")
 
 def main():
     hero_pool = []

@@ -49,5 +49,5 @@ def test_print_rec_heroes(capsys):
     print_rec_heroes(rec, test_heroes)
     result = capsys.readouterr().out
 
-    assert result == "Top Heroes:\nHero name: Hero2\nScore:  3\nReason: counters Hero1\nReason: good with EarthShaker\n"
+    assert result == "Top Heroes:\nHero2 (score 3)\n  - counters Hero1\n  - good with EarthShaker\n"
 
