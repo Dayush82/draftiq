@@ -73,6 +73,8 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - Phase 2 score = **win rate - 0.5** as a float (e.g. 173/320 -> +0.04), not bucketed into -2..+2 (bucketing
   throws away information; the scale only existed for hand-writing). Keep `games_played` for trust / a later
   minimum-games rule (overfitting on tiny samples) (2026-11-27, user chose score + games).
+- Phase 2: fetch matchups for **all 127 heroes**, not only the mids (2026-11-29, user's call). Only the mids'
+  lists are used while the target is mid. 127 requests, so the script must respect OpenDota's rate limit.
 
 ## Task plan (Phase 1)
 1. Project setup: env, pyproject.toml, pytest smoke test, first git commit. DONE (commit 56acd18)
@@ -104,7 +106,7 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   right file (edited data.py instead of test_engine.py).
 - User asked whether the pipeline is wasted if AI comes later. Explained: AI only replaces `score_hero`; the rest
   stays, and `score_hero` with real data is the baseline to beat. "Car engine" + Dota draft example helped.
-- **Next:** `scripts/fetch_matchups.py`: download matchups for the mid heroes into a data file (data separate from code).
+- **Next:** `scripts/fetch_matchups.py` -> data file (data separate from code). Start with one hero, then loop over all 127.
 
 ### 2026-11-26
 - Decided: `print_rec_heroes` keeps printing (user: `main()` should only call it). Tested with pytest's
