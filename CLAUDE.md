@@ -83,6 +83,31 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: CLI works (type draft -> top 3 with score + reasons), output tested with capsys
 
 ## Session log
+### 2026-11-29
+- `scripts/fetch_matchups.py` done (user wrote it): loops over the ids from `load_heroes()`, collects
+  `matchup[i] = data`, sleeps 2 s between requests, prints progress, writes `data/opendota_matchups.json` once
+  after the loop. Hand-made `data/matchups.json` is untouched.
+- Data checked: 127 heroes, 15,960 rows, no impossible rows. Not every hero has all 126 enemies (hero 103 has 117),
+  so missing matchups must be handled. 22 entries don't match their reverse (maybe new games during the
+  download, not confirmed).
+- **Small samples:** median 39 games per row, about 26% have fewer than 20. Example: Puck vs Arc Warden 5-0
+  scores +0.5, vs Void Spirit 172/318 scores +0.04. User trusts Void Spirit more. `score_hero` ignores
+  `games_played` for now. No rule chosen yet.
+- Rows also have `advantage` = Wilson score lower bound (95% one-sided, rounded %). Formula from odota/core
+  matched all 126 Puck rows. Not used: keep win rate - 0.5 as the baseline, compare with Wilson later.
+- OpenDota's code: this endpoint covers the last 365 days (several patches) with no rank filter, so the data is
+  **not Legend-only**. Revisit.
+- Rate limit without a key: 60/min, 3000/day (headers `x-rate-limit-remaining-minute` / `-day`). With sleep(1)
+  the run got a 429 on request 71 (hero 72), cause not confirmed (Claude had said 1 s was fine). sleep(2) worked.
+  No retry, and nothing is saved until the end, so a crash loses the whole download.
+- Learned: hero ids have gaps (max 155), so loop over the dict's keys, not `range`; a dict has no `.id`;
+  `"w"` in the loop overwrites, `"a"` makes invalid JSON; the wait time depends on the limit, not the hero count.
+- User got confused by stacked analogies (letter/whiteboard/notebook/basket). Showing **what the file would look
+  like** and asking one question worked.
+- Small, not done: unused `Hero` import in fetch_matchups.py.
+- **Next:** answer the open question: what happened to the keys in the JSON file (`13` -> ?), and what would
+  `data[13]` do? Then load the real matchups into `Matchup` objects, then choose a small-sample rule.
+
 ### 2026-11-27
 - f-string polish done: `print_rec_heroes` prints `Puck (score 4)` + `  - reason`. Test updated first (red),
   then code (green). 12 tests pass. Claude wrote both edits: user knew the answer and called it a "manual thing"
