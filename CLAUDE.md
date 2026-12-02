@@ -83,6 +83,22 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: CLI works (type draft -> top 3 with score + reasons), output tested with capsys
 
 ## Session log
+### 2026-12-02
+- `load_opendota_matchups()` done (user wrote it): returns `dict[int, list[Matchup]]` from
+  `data/opendota_matchups.json`. 127 heroes, 15,960 matchups, int keys. Not used by the engine yet, and no test yet.
+- **Decision (user):** score = raw `advantage` (Wilson lower bound, e.g. 36), not win rate - 0.5. Claude pushed back
+  (baseline for the research question; scale clash with hand-made synergies -2..2). User's reason: synergies will
+  also come from real data with the same kind of formula, so the scoring system changes anyway. Win rate - 0.5
+  stays the baseline to compare against later. `int(advantage)` vs `Matchup.score: float` is a small mismatch.
+- **Synergy data:** OpenDota has no ally endpoint. `/explorer` (SQL) works: `public_matches` has `radiant_team`,
+  `dire_team`, `radiant_win`, `avg_rank_tier` (Legend = 51-55), but big queries time out (15 s). STRATZ (per the user's
+  paste, unverified by Claude) has synergy = actual minus expected win rate together, which needs an API token. User
+  couldn't log in (network blocked). Same "expected vs actual" idea could fix counters for strong heroes.
+- Learned: JSON keys become strings (`data["13"]`); `f"{x}"` reads a variable, not a key name; adding new keys
+  to a dict while looping over it -> `RuntimeError: dictionary changed size during iteration`, so build a new dict.
+  The "second empty box" picture worked after the user was "super lost".
+- **Next:** get a STRATZ token, read its limits/terms, fetch synergy. Then a test for the loader, and use it in the engine.
+
 ### 2026-11-29
 - `scripts/fetch_matchups.py` done (user wrote it): loops over the ids from `load_heroes()`, collects
   `matchup[i] = data`, sleeps 2 s between requests, prints progress, writes `data/opendota_matchups.json` once
