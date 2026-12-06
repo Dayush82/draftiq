@@ -83,6 +83,13 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: CLI works (type draft -> top 3 with score + reasons), output tested with capsys
 
 ## Session log
+### 2026-12-06
+- Test `test_load_opendota_matchups` (user wrote it, uses `tmp_path` + a tiny fake JSON) caught a real bug:
+  `score=int(m["advantage"])` turned 0.5 into 0. User removed `int()` (score is float). 14 tests pass.
+- Learned: a unit test checks the **function** with input you control; checking the **real data** is a separate
+  validation job. Assert on shape/known fake values, not on live stats that change.
+- **Next:** commit, then use the OpenDota matchups in the engine (STRATZ token for synergy still blocked by network).
+
 ### 2026-12-02
 - `load_opendota_matchups()` done (user wrote it): returns `dict[int, list[Matchup]]` from
   `data/opendota_matchups.json`. 127 heroes, 15,960 matchups, int keys. Not used by the engine yet, and no test yet.

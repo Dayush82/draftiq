@@ -1,6 +1,6 @@
 import json
 import pytest
-from draftiq.data import load_heroes, load_matchups
+from draftiq.data import load_heroes, load_matchups, load_opendota_matchups
 
 
 
@@ -40,3 +40,16 @@ def test_load_matchups(tmp_path):
     counters, synergies = load_matchups(matchups_path)
     assert counters[0].other == 2
     assert synergies[0].other == 3
+
+
+def test_load_opendota_matchups(tmp_path):
+    opendota_path = tmp_path / "opendota_matchups.json"
+    opendota_path.write_text(json.dumps({
+        "1": [
+            {"hero_id": 2, "advantage": 0.5, "games_played": 100}
+        ]
+    }))
+    matchups = load_opendota_matchups(opendota_path)
+    assert matchups[1][0].other == 2
+    assert matchups[1][0].score == 0.5
+    assert matchups[1][0].games_played == 100

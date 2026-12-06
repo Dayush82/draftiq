@@ -25,7 +25,7 @@ def load_opendota_matchups(path="data/opendota_matchups.json") -> dict[int, list
         data = json.load(f)
     data_matchups: dict[int, list[Matchup]] = {}
     for hero_id, matchups in data.items():
-        data_matchups[int(hero_id)] = [Matchup(hero1=int(hero_id), other=m["hero_id"], score=int(m["advantage"]), reason=f"because advantage: {m['advantage']}", games_played=int(m["games_played"])) for m in matchups]
+        data_matchups[int(hero_id)] = [Matchup(hero1=int(hero_id), other=m["hero_id"], score=float(m["advantage"]), reason=f"because advantage: {m['advantage']}", games_played=int(m["games_played"])) for m in matchups]
     return data_matchups
 
 def load_heroes(opendota_path = "data/opendota_heroes.json",
