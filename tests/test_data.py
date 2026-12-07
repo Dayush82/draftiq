@@ -39,7 +39,7 @@ def test_load_matchups(tmp_path):
     }))
     counters, synergies = load_matchups(matchups_path)
     assert counters[0].other == 2
-    assert synergies[0].other == 3
+    assert synergies[1][0].other == 3
 
 
 def test_load_opendota_matchups(tmp_path):

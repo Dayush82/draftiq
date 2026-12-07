@@ -4,12 +4,12 @@ from draftiq.models import Hero, Matchup
 
 
 
-def load_matchups(path="data/matchups.json") -> tuple[list[Matchup], list[Matchup]]:
+def load_matchups(path="data/matchups.json") -> tuple[list[Matchup], dict[int, list[Matchup]]]:    
     with open(path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
     counters = []
-    synergies = []
+    synergies = {}
 
     for item  in data["counters"]:
         m = Matchup(hero1=item["hero"], other= item["vs"], score=item["score"], reason=item["reason"], games_played = item.get("games_played", 0))
@@ -17,7 +17,9 @@ def load_matchups(path="data/matchups.json") -> tuple[list[Matchup], list[Matchu
 
     for item in data["synergies"]:
         m = Matchup(hero1=item["hero"], other=item["with"], score=item["score"], reason=item["reason"], games_played = item.get("games_played", 0))
-        synergies.append(m)
+        if item["hero"] not in synergies:
+            synergies[item["hero"]] = []
+        synergies[item["hero"]].append(m)
 
     return counters, synergies
 def load_opendota_matchups(path="data/opendota_matchups.json") -> dict[int, list[Matchup]]:
