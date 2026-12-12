@@ -1,5 +1,5 @@
 from draftiq.models import Hero, Matchup, Recommendation
-from draftiq.engine import score_hero, top_heroes
+from draftiq.engine import score_hero, top_heroes, shrunk_score
 
 def test_score_hero_adds_counters_and_synergies():
     counters = {1: [Matchup(hero1=1, other=2, score=1, reason="test reason", games_played=100)]}
@@ -22,3 +22,9 @@ def test_top_heroes_ranks_and_skips_picked():
                         counters=counters, synergies=synergies, n=2)
 
     assert result == [Recommendation(hero=1, score=2, reasons=['x']), Recommendation(hero=4, score=1, reasons=['x'])]
+
+def test_shrunk_score():
+    matchup = Matchup(hero1=1, other=2, score=50, reason="test", games_played=10)
+    adjusted_score = shrunk_score(matchup, trust_games=50, typical_score=36.0)
+    expected_score = (10 / (10 + 50)) * 50 + (50 / (10 + 50)) * 36.0
+    assert abs(adjusted_score - expected_score) < 1e-6

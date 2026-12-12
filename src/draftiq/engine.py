@@ -29,3 +29,10 @@ def score_hero(heroid:int, enemies:list[int], allies:list[int], counters:dict[in
 def top_heroes(candidates: list[int], enemies: list[int], allies: list[int], counters: dict[int, list[Matchup]], synergies: dict[int, list[Matchup]], n: int = 3) -> list[Recommendation]:
     recs = [score_hero(hero, enemies, allies, counters, synergies) for hero in candidates if hero not in enemies and hero not in allies]
     return sorted(recs, key=lambda rec: rec.score, reverse=True)[:n]
+
+def shrunk_score(matchup: Matchup, trust_games: int =50  , typical_score: float=36.0) -> float:
+
+    w = matchup.games_played /(matchup.games_played + trust_games)
+    adjusted_score  = w * matchup.score + (1 - w) * typical_score
+
+    return adjusted_score
