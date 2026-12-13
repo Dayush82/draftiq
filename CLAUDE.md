@@ -83,6 +83,22 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: CLI works (type draft -> top 3 with score + reasons), output tested with capsys
 
 ## Session log
+### 2026-12-12
+- `shrunk_score(matchup, trust_games=50, typical_score=36.0)` in `engine.py` (user wrote it, with a test; 15 pass),
+  committed and pushed as d80c297. Formula: w = games / (games + trust_games); score = w * advantage + (1 - w) * typical.
+  User derived it (restaurant-reviews analogy worked). Puck vs Arc Warden 5 games: 65 -> 38.6; vs Void Spirit 318: 49 -> 47.3.
+  Data: median 39 games, 27% of matchups under 20. Mean advantage 36.1, median 38 (default kept at the mean, no comment yet).
+  **Not used by `score_hero` yet.** Use it only for OpenDota counters: hand-made synergies have games_played 0 and a
+  -2..2 scale, so shrinking them would turn them into 36.
+- STRATZ token is in `.env` as `STRATZ_TOKEN` (ignored by git via `*.env`). `scripts/check_token.py` (user wrote it,
+  untracked) loads it with python-dotenv and prints True.
+- STRATZ API page (read 2026-12-12): Default Token = 20/s, 250/min, 2,000/h, 10,000/day. Every request MUST send
+  `User-Agent: STRATZ_API`. Token header not stated on the page (probably `Authorization: Bearer <token>`, unconfirmed).
+  Personal use OK, "Powered by STRATZ" appreciated; no cheating/scripting or breaking Steam's terms.
+- **Next (user, morning of 2026-12-13):** a tiny script sending ONE small GraphQL query with both headers, print the HTTP
+  status (200 = works). Open question for the user: what's the smallest query to test with? Later: wire `shrunk_score`
+  into `score_hero` for counters, then fetch STRATZ synergy.
+
 ### 2026-12-06
 - Test `test_load_opendota_matchups` (user wrote it, uses `tmp_path` + a tiny fake JSON) caught a real bug:
   `score=int(m["advantage"])` turned 0.5 into 0. User removed `int()` (score is float). 14 tests pass.
