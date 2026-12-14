@@ -83,6 +83,16 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: CLI works (type draft -> top 3 with score + reasons), output tested with capsys
 
 ## Session log
+### 2026-12-14
+- `scripts/check_token.py` renamed to `scripts/fetch_stratz.py` (user wrote it): loads the token, POSTs to
+  `https://api.stratz.com/graphql` with `User-Agent: STRATZ_API` + `Authorization: Bearer <token>`, prints the status.
+  **No `json=` body yet**, so expect 400 (401/403 would mean the token/headers are wrong). Not run yet.
+- Decided: network code stays in `scripts/`, never in `data.py` (tests/CLI must not need the internet or the token).
+  Don't name scripts `test_*.py` (pytest collects them).
+- Learned: GraphQL = one URL, POST, body `{"query": "..."}` as a Python dict via `json=`; nested `{ }` levels.
+- **Next:** add `json={"query": ...}` asking `constants` -> `hero(id: 1)` -> `displayName` (field names unverified,
+  check the STRATZ playground / graphql.org/learn/queries), run, expect 200 + the hero name.
+
 ### 2026-12-12
 - `shrunk_score(matchup, trust_games=50, typical_score=36.0)` in `engine.py` (user wrote it, with a test; 15 pass),
   committed and pushed as d80c297. Formula: w = games / (games + trust_games); score = w * advantage + (1 - w) * typical.
