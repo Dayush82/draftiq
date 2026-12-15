@@ -83,6 +83,30 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: CLI works (type draft -> top 3 with score + reasons), output tested with capsys
 
 ## Session log
+### 2026-12-15
+- **STRATZ works: 200** + `{'data': {'constants': {'hero': {'displayName': 'Anti-Mage'}}}}`. Bearer token header confirmed.
+  `scripts/fetch_stratz.py` sends `json={"query": """{ constants { hero(id: 1) { displayName } } }"""}`.
+  User wrote the path; Claude did the final bracket/quote fix at the user's request (typing chore). Not committed yet.
+- User's mistakes along the way: query put inside the headers dict; the answer (`Anti-mage`) instead of the field
+  name; quotes removed so Python read GraphQL as code; `constants:` with a colon. "Envelope (headers outside,
+  json= letter inside)" and "folders path, `{` = go in, `}` = come out" explanations worked. The fill-in-the-blank
+  template confused them ("no idea what u talking about"); line-by-line edits in their own file were clearer.
+  User asked "how do I know the structure?": names come from STRATZ's schema/playground, you don't guess them.
+- STRATZ synergy query (verified by Claude): `heroStats { heroVsHeroMatchup(heroId: 13) { advantage { with {
+  heroId2 matchCount winCount synergy } } } }`. Optional `bracketBasicIds: [LEGEND_ANCIENT]` filters by rank; the same
+  `advantage` also has `vs` (counters).
+- **Decision (user):** synergies from STRATZ **without** the rank filter for now, to match the OpenDota counters (all ranks).
+  After the product works, move counters AND synergies to STRATZ (Claude suggested Legend-only via `bracketBasicIds`).
+- `scripts/fetch_stratz.py` now loops over all heroes (user wrote it): template string with placeholder `HeroId`,
+  `json={"query": request_payload.replace("HeroId", str(i))}` (template never changes), sleep 2 s, saves
+  `data/stratz_matchups.json` once at the end. f-string + doubled `{{ }}` confused the user; `.replace()` was their choice.
+- Run (~5 min): 127 heroes, all 200, no `errors`. 124 heroes have 127 partner rows each (15,748 rows). **Crystal Maiden (5),
+  Zeus (22), Shadow Shaman (27) come back with an empty `advantage` list** (re-request: still empty, a STRATZ quirk).
+  Not mids, and they still appear as `heroId2` in the other heroes' lists. File holds the raw response (nested
+  data -> heroStats -> heroVsHeroMatchup -> advantage[0] -> with). The file is named "matchups" but holds synergies.
+- No status check inside the loop: a 429 would be saved silently. Not committed yet.
+- **Next:** commit; then `load_stratz_synergies()` in data.py -> Matchup objects (score = synergy, games = matchCount) + test.
+
 ### 2026-12-14
 - `scripts/check_token.py` renamed to `scripts/fetch_stratz.py` (user wrote it): loads the token, POSTs to
   `https://api.stratz.com/graphql` with `User-Agent: STRATZ_API` + `Authorization: Bearer <token>`, prints the status.
