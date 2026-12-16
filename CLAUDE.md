@@ -126,7 +126,13 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   with/vs numbers so it proves it reads `vs`). 17 pass. Counters now: median -0.05, 80% within -2.6..+2.5,
   extremes -12.8/+13.2: **same scale as synergy**. Rows under 50 games: 18 synergy, 2 counter -> shrinking optional
   (user: STRATZ already handles it; mostly true, noted as a known limit).
-- **Phase 2 left:** counter weight (user's choice), readable reasons ("+5.1% vs Axe" instead of winCount). Cleanup:
+- **Decision (user):** no hand-picked counter weight. Weight stays 1 (equal) = the baseline; Phase 3 learns the
+  weights from match data (e.g. logistic regression on drafts -> win), and must beat this baseline.
+- **Decision (user):** readable reason text postponed (user: we're building the pipeline for the AI now). Claude pushed
+  back: a model gives scores/weights, not sentences; explanations must be built from which matchups added how much,
+  so keep the Matchup data flowing. Postponed, NOT dropped (vision: explain why). User's example format for later:
+  "DK +3.2% vs Axe, +1.1% with Juggernaut". **Phase 2 = done** after the commit.
+- (was) Phase 2 left: readable reasons ("+5.1% vs Axe" instead of winCount). Cleanup:
   unused imports in cli.py; `shrunk_score` typical_score=36 is OpenDota-only.
 - Old next: `load_stratz_synergies()` in data.py -> Matchup objects (score = synergy, games = matchCount) + test.
 
