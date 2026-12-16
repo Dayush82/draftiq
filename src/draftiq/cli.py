@@ -1,5 +1,5 @@
 from draftiq.models import Hero, Recommendation
-from draftiq.data import load_heroes, load_matchups, load_opendota_matchups
+from draftiq.data import load_heroes, load_matchups, load_opendota_matchups, load_stratz_synergies
 from draftiq.engine import top_heroes
 import difflib
 
@@ -58,7 +58,7 @@ def print_rec_heroes(recommendations: list[Recommendation], heroes: dict[int, He
 def main():
     hero_pool = []
     heroes = load_heroes()
-    _, synergies = load_matchups()
+    synergies = load_stratz_synergies()
     counters = load_opendota_matchups()
     enemies = input("Enter enemy heroes (comma-separated): ")
     enemy_ids = read_heroes(enemies, heroes, hero_pool)
