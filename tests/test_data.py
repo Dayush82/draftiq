@@ -1,6 +1,6 @@
 import json
 import pytest
-from draftiq.data import load_heroes, load_matchups, load_opendota_matchups
+from draftiq.data import load_heroes, load_matchups, load_opendota_matchups, load_stratz_synergies
 
 
 
@@ -53,3 +53,24 @@ def test_load_opendota_matchups(tmp_path):
     assert matchups[1][0].other == 2
     assert matchups[1][0].score == 0.5
     assert matchups[1][0].games_played == 100
+
+
+def stratz_hero(rows):
+    """Wrap rows the way the STRATZ answer nests them."""
+    advantage = [{"with": rows}] if rows else []
+    return {"data": {"heroStats": {"heroVsHeroMatchup": {"advantage": advantage}}}}
+
+
+def test_load_stratz_synergies(tmp_path):
+    stratz_path = tmp_path / "stratz_matchups.json"
+    stratz_path.write_text(json.dumps({
+        "1": stratz_hero([
+            {"heroId2": 2, "matchCount": 100, "winCount": 60, "synergy": 3.5}
+        ]),
+        "5": stratz_hero([]),
+    }))
+    synergies = load_stratz_synergies(stratz_path)
+    assert synergies[1][0].other == 2
+    assert synergies[1][0].score == 3.5
+    assert synergies[1][0].games_played == 100
+    assert 5 not in synergies

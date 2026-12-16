@@ -101,11 +101,14 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   `json={"query": request_payload.replace("HeroId", str(i))}` (template never changes), sleep 2 s, saves
   `data/stratz_matchups.json` once at the end. f-string + doubled `{{ }}` confused the user; `.replace()` was their choice.
 - Run (~5 min): 127 heroes, all 200, no `errors`. 124 heroes have 127 partner rows each (15,748 rows). **Crystal Maiden (5),
-  Zeus (22), Shadow Shaman (27) come back with an empty `advantage` list** (re-request: still empty, a STRATZ quirk).
+  Zeus (22), Shadow Shaman (27) come back with an empty `advantage` list** (re-request that day: still empty; **on 2026-12-16 all three returned full data**, so it was temporary on STRATZ's side, cause unknown. Re-run the fetch to fill them; loader must still handle `[]`).
   Not mids, and they still appear as `heroId2` in the other heroes' lists. File holds the raw response (nested
   data -> heroStats -> heroVsHeroMatchup -> advantage[0] -> with). The file is named "matchups" but holds synergies.
 - No status check inside the loop: a 429 would be saved silently. Not committed yet.
-- **Next:** commit; then `load_stratz_synergies()` in data.py -> Matchup objects (score = synergy, games = matchCount) + test.
+- 2026-12-16: re-fetched: 127/127 heroes, no errors, none empty, 16,129 rows. `load_stratz_synergies()` in data.py
+  (user wrote it): digs to `advantage`, skips a hero whose list is empty (`continue`), score = synergy,
+  games = matchCount. Claude wrote `test_load_stratz_synergies` (user's call: "I've written tests a lot"). 16 pass.
+- Old next: `load_stratz_synergies()` in data.py -> Matchup objects (score = synergy, games = matchCount) + test.
 
 ### 2026-12-14
 - `scripts/check_token.py` renamed to `scripts/fetch_stratz.py` (user wrote it): loads the token, POSTs to

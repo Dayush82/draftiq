@@ -58,3 +58,15 @@ def load_heroes(opendota_path = "data/opendota_heroes.json",
      
         result[hero_id] = Hero(id=hero_id, name=name, positions=positions, aliases=aliases)
     return result
+def load_stratz_synergies(stratz_path = "data/stratz_matchups.json") -> dict[int, list[Matchup]]:
+    with open(stratz_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    data_matchups: dict[int, list[Matchup]] = {}
+    
+    for hero_id, matchups in data.items():
+        advantage = matchups["data"]["heroStats"]["heroVsHeroMatchup"]["advantage"]
+        if not advantage:
+            continue
+
+        data_matchups[int (hero_id)] = [Matchup(hero1=int(hero_id), other=int(m["heroId2"]), score=float(m["synergy"]), reason=f"because winCount: {m['winCount']}", games_played=int(m.get("matchCount", 0))) for m in advantage[0]["with"]]
+    return data_matchups
