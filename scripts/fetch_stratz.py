@@ -22,6 +22,10 @@ request_payload = """
                 {
                     heroId2, matchCount, winCount, synergy
                 }
+                vs
+                {
+                    heroId2, matchCount, winCount, synergy
+                }
             }
          }
         }

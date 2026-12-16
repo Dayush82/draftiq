@@ -108,6 +108,26 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - 2026-12-16: re-fetched: 127/127 heroes, no errors, none empty, 16,129 rows. `load_stratz_synergies()` in data.py
   (user wrote it): digs to `advantage`, skips a hero whose list is empty (`continue`), score = synergy,
   games = matchCount. Claude wrote `test_load_stratz_synergies` (user's call: "I've written tests a lot"). 16 pass.
+- CLI now uses STRATZ synergies (user changed cli.py). Sample draft (enemies Axe, Lion; allies CM, Juggernaut):
+  OD 97.45 = counters 46 + 50, synergies only +1.45 total. **Scales clash:** counter = OpenDota Wilson advantage
+  (~36 = normal), synergy = difference from expected (0 = normal). Reasons ("winCount: 1427") don't say vs/with whom.
+- **Decision (user):** put both on the same scale, and counters should weigh MORE than synergy (mid picks late).
+  Next step: turn counter into "difference from normal" (hint: `typical_score` in shrunk_score), then a weight.
+- **Idea for Phase 3 (user):** team composition / play style, e.g. an AoE damage hero needs teammates with AoE setup;
+  pairwise synergy can't see the whole team. Claude: start with hand-made tags (aoe_damage, aoe_setup, single_target)
+  + a rule before any ML; a perfect counter on a team that can't play it still loses, so keep the counter weight moderate.
+- **Decision (user, 2026-12-16): counters move to STRATZ now** (was "after the product"). Reason: user rejected
+  magic numbers (-36, x4). STRATZ `vs` rows have the same shape and the same `synergy` field = % better than expected
+  (0 = normal), so counters and synergies share one scale; the only hand-picked number left is the counter weight.
+  Synergy measured: median 0, 80% within -2.5..+2.4, extremes -21/+15.5. OpenDota counters: median 38, 80% within 20..49.
+  Step 1: add `vs { heroId2 matchCount winCount synergy }` next to `with` in fetch_stratz.py, re-fetch.
+- STRATZ re-fetched with `vs` (9 MB): 127/127 heroes, none empty. `load_stratz_counters()` (user wrote it, separate
+  function by choice), CLI uses STRATZ for both. Claude wrote `test_load_stratz_counters` (shared fake file, different
+  with/vs numbers so it proves it reads `vs`). 17 pass. Counters now: median -0.05, 80% within -2.6..+2.5,
+  extremes -12.8/+13.2: **same scale as synergy**. Rows under 50 games: 18 synergy, 2 counter -> shrinking optional
+  (user: STRATZ already handles it; mostly true, noted as a known limit).
+- **Phase 2 left:** counter weight (user's choice), readable reasons ("+5.1% vs Axe" instead of winCount). Cleanup:
+  unused imports in cli.py; `shrunk_score` typical_score=36 is OpenDota-only.
 - Old next: `load_stratz_synergies()` in data.py -> Matchup objects (score = synergy, games = matchCount) + test.
 
 ### 2026-12-14

@@ -1,6 +1,6 @@
 import json
 import pytest
-from draftiq.data import load_heroes, load_matchups, load_opendota_matchups, load_stratz_synergies
+from draftiq.data import load_heroes, load_matchups, load_opendota_matchups, load_stratz_synergies, load_stratz_counters
 
 
 
@@ -55,22 +55,37 @@ def test_load_opendota_matchups(tmp_path):
     assert matchups[1][0].games_played == 100
 
 
-def stratz_hero(rows):
-    """Wrap rows the way the STRATZ answer nests them."""
-    advantage = [{"with": rows}] if rows else []
+def stratz_hero(with_rows, vs_rows):
+    """Wrap rows the way the STRATZ answer nests them. No rows at all = the empty answer STRATZ sometimes sends."""
+    advantage = [{"with": with_rows, "vs": vs_rows}] if with_rows or vs_rows else []
     return {"data": {"heroStats": {"heroVsHeroMatchup": {"advantage": advantage}}}}
 
 
-def test_load_stratz_synergies(tmp_path):
+def write_stratz_file(tmp_path):
+    """Hero 1 has one ally row and one enemy row with different numbers; hero 5 came back empty."""
     stratz_path = tmp_path / "stratz_matchups.json"
     stratz_path.write_text(json.dumps({
-        "1": stratz_hero([
-            {"heroId2": 2, "matchCount": 100, "winCount": 60, "synergy": 3.5}
-        ]),
-        "5": stratz_hero([]),
+        "1": stratz_hero(
+            with_rows=[{"heroId2": 2, "matchCount": 100, "winCount": 60, "synergy": 3.5}],
+            vs_rows=[{"heroId2": 3, "matchCount": 200, "winCount": 90, "synergy": -1.5}],
+        ),
+        "5": stratz_hero([], []),
     }))
-    synergies = load_stratz_synergies(stratz_path)
+    return stratz_path
+
+
+def test_load_stratz_synergies(tmp_path):
+    synergies = load_stratz_synergies(write_stratz_file(tmp_path))
     assert synergies[1][0].other == 2
     assert synergies[1][0].score == 3.5
     assert synergies[1][0].games_played == 100
     assert 5 not in synergies
+
+
+def test_load_stratz_counters(tmp_path):
+    counters = load_stratz_counters(write_stratz_file(tmp_path))
+    # reads the "vs" rows, not the "with" rows
+    assert counters[1][0].other == 3
+    assert counters[1][0].score == -1.5
+    assert counters[1][0].games_played == 200
+    assert 5 not in counters
