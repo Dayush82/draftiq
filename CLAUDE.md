@@ -190,6 +190,12 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - Still open: `cli.py` (src) imports from `scripts/identify_hero.py`: move recognition into `src/draftiq/` (only works
   when run from the repo root now); screenshot path is hard-coded in `picked_heroes()` (should be a parameter / newest
   Steam screenshot); no test for `filter_nones` yet; reasons still say "winCount: N".
+- Claude wrote `newest_screenshot()` (user's call: wanted to test in game): newest .png in ~/Pictures/Screenshots by
+  mtime (Ubuntu Print Screen, not Steam F12); `picked_heroes(image_path)` takes the path; CLI prints which file it reads.
+- **First in-game test passed** (turbo, 2026-12-17 18:45, strategy time): all 10 correct (Ogre, Viper, Hoodwink, Techies,
+  Jakiro vs Invoker, Rubick, Skywrath, Spirit Breaker, Pudge), incl. gold rank badges 14/12 never seen before. Top pick
+  Void Spirit 4.13. Turbo auto-randoms at time-out, so no test DURING picking yet.
+- **Next:** readable reasons ("Void Spirit +3.2% vs Invoker, +1.1% with Viper"); then move recognition into src/draftiq.
 - Old next: `load_stratz_synergies()` in data.py -> Matchup objects (score = synergy, games = matchCount) + test.
 
 ### 2026-12-14
