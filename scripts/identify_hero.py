@@ -1,11 +1,19 @@
 import cv2
 from draftiq.data import load_heroes
 
-def crop_hero_icon(image_path):
+def crop_hero_icons(image_path):
     # Load the image
     image = cv2.imread(image_path)
-    hero_box = image[0:80, 100:225]
-    hero_icon = cv2.imwrite("data/screenshot/hero_icon.png", hero_box)  # Crop the hero icon area and save it as a separate image)
+    hero_boxes = []
+    for hero in (100, 1145):
+        for slot in range(5):
+            x_start = hero + (slot * 138)
+            x_end = x_start + 125
+            hero_box = image[0:80, x_start:x_end]
+            hero_boxes.append(hero_box)
+            hero_icon_path = f"data/screenshot/hero_icon_{slot + (0 if hero == 100 else 5)}.png"
+            cv2.imwrite(hero_icon_path, hero_box)
+    return hero_boxes
 
 def load_hero_icon(image_path):
     # Load the hero icon image
@@ -40,6 +48,12 @@ def identify_hero(hero_box, hero_icons):
     
     return best_match
 
-crop_hero_icon("data/screenshot/example.png")  # Replace with the actual path to your image
-hero_id = identify_hero(load_hero_icon("data/screenshot/hero_icon.png"), load_heroes_icons())
-print(f"Identified Hero: {hero_id}")
+def picked_heroes():
+    hero_boxes = crop_hero_icons("data/screenshot/example.png")
+    hero_icons = load_heroes_icons()
+    picked_hero_ids = []
+    for hero_box in hero_boxes:
+        hero_id = identify_hero(hero_box, hero_icons)
+        picked_hero_ids.append(hero_id)
+    return picked_hero_ids
+
