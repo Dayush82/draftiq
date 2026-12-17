@@ -1,8 +1,19 @@
+from pathlib import Path
+
 import cv2
 from draftiq.data import load_heroes
 
 
 LOCKED_MIN_STD = 45
+SCREENSHOT_DIR = Path.home() / "Pictures" / "Screenshots"
+
+
+def newest_screenshot(folder: Path = SCREENSHOT_DIR) -> Path:
+    """The most recently changed .png in the folder (your last screenshot)."""
+    screenshots = list(folder.glob("*.png"))
+    if not screenshots:
+        raise FileNotFoundError(f"No .png screenshots in {folder}")
+    return max(screenshots, key=lambda path: path.stat().st_mtime)
 
 
 def crop_hero_icons(image_path):
@@ -61,8 +72,8 @@ def identify_hero(hero_box, hero_icons):
     
     return best_match
 
-def picked_heroes():
-    hero_boxes = crop_hero_icons("data/screenshot/example.png")
+def picked_heroes(image_path):
+    hero_boxes = crop_hero_icons(str(image_path))
     hero_icons = load_heroes_icons()
     picked_hero_ids = []
     for hero_box in hero_boxes:

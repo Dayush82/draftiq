@@ -1,7 +1,7 @@
 from draftiq.models import Hero, Recommendation
 from draftiq.data import load_heroes, load_matchups, load_opendota_matchups, load_stratz_synergies, load_stratz_counters
 from draftiq.engine import top_heroes
-from scripts.identify_hero import picked_heroes
+from scripts.identify_hero import newest_screenshot, picked_heroes
 import difflib
 
 SKIP_WORD = "skip"
@@ -77,7 +77,9 @@ def main():
         else:
             print("Invalid input. Please enter 'R' for Radiant or 'D' for Dire.")
     
-    identified_heroes = picked_heroes()
+    screenshot = newest_screenshot()
+    print(f"Reading screenshot: {screenshot.name}")
+    identified_heroes = picked_heroes(screenshot)
 
     if which_side == "r":
         enemy_ids = identified_heroes[5:]
