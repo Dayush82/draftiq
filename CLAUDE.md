@@ -134,6 +134,22 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   "DK +3.2% vs Axe, +1.1% with Juggernaut". **Phase 2 = done** after the commit.
 - (was) Phase 2 left: readable reasons ("+5.1% vs Axe" instead of winCount). Cleanup:
   unused imports in cli.py; `shrunk_score` typical_score=36 is OpenDota-only.
+- **Decision (user): screenshot hero recognition NOW** (Phase 5 moved before Phase 3). Reason: typing names is "super
+  annoying"; using the app every game helps spot bad picks. Safe method: only read an image file, never touch the game.
+  Plan: real draft screenshots -> official hero portraits -> match (e.g. OpenCV template matching) -> hero ids -> engine.
+  Step 1: user takes 2-3 screenshots during real drafts (Steam F12) at their normal resolution.
+- 2026-12-16: first screenshot (strategy time, 1920x1200): `~/Pictures/Screenshots/Screenshot From 2026-12-16 19-38-41.png`.
+  User: only the 10 top-bar portraits are needed (Radiant always left, Dire right). Still need one taken DURING picking
+  (empty slots). Empty box = "no hero yet", so any pick order (e.g. 4th pick) works.
+- **Decision (user):** user types `r`/`d` once to say their side (simple first; auto-detect later if worth it).
+  Next: user crops the first top-bar box (Pillow `crop` or OpenCV slicing), coordinates measured in GIMP.
+- **Decision (user): OpenCV** over Pillow, because we need template matching (2026-12-16).
+- Reference icons ("the album") downloaded: `scripts/fetch_hero_icons.py` (Claude wrote it, user's call: "scrape it")
+  -> `data/hero_icons/<id>.png`, 127/127, from Valve's CDN (`.../dota_react/heroes/<npc name>.png`), chosen over
+  Liquipedia because it's the same art as the in-game top bar. All 256x144; 6.png (Drow) came as 128x72 and was upscaled to 256x144 (system Pillow; the `dota2` env has no Pillow/OpenCV yet).
+  Script skips files that already exist (first run timed out). Not committed yet.
+  User hand-cropped with the screenshot tool twice; still needs the box coordinates IN CODE (live crop = "face at the door").
+  Top strip idea (user): cut the strip, then split into 10; boxes are NOT evenly spread (timer in the middle).
 - Old next: `load_stratz_synergies()` in data.py -> Matchup objects (score = synergy, games = matchCount) + test.
 
 ### 2026-12-14
