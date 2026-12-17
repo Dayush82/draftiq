@@ -1,6 +1,7 @@
 from draftiq.models import Hero, Recommendation
 from draftiq.data import load_heroes, load_matchups, load_opendota_matchups, load_stratz_synergies, load_stratz_counters
 from draftiq.engine import top_heroes
+from scripts.identify_hero import picked_heroes
 import difflib
 
 SKIP_WORD = "skip"
@@ -55,15 +56,38 @@ def print_rec_heroes(recommendations: list[Recommendation], heroes: dict[int, He
         for reason in reasons:
             print(f"  - {reason}")
 
+
+def filter_nones(hero_ids: list[int | None]) -> list[int]:
+    picked_ids = []
+    for hero_id in hero_ids:
+        if hero_id is not None:
+            picked_ids.append(hero_id)
+    return picked_ids
+
+
 def main():
     hero_pool = []
     heroes = load_heroes()
     synergies = load_stratz_synergies()
     counters = load_stratz_counters()
-    enemies = input("Enter enemy heroes (comma-separated): ")
-    enemy_ids = read_heroes(enemies, heroes, hero_pool)
-    allied_heroes = input("Enter allied heroes (comma-separated): ")
-    allied_ids = read_heroes(allied_heroes, heroes, hero_pool)
+    while True:
+        which_side = input("Are you on the Radiant or Dire side? (R/D): ").strip().lower()
+        if which_side in ["r", "d"]:
+            break
+        else:
+            print("Invalid input. Please enter 'R' for Radiant or 'D' for Dire.")
+    
+    identified_heroes = picked_heroes()
+
+    if which_side == "r":
+        enemy_ids = identified_heroes[5:]
+        allied_ids = identified_heroes[:5]
+    elif which_side == "d":
+        enemy_ids = identified_heroes[:5]
+        allied_ids = identified_heroes[5:]
+    
+    enemy_ids = filter_nones(enemy_ids)
+    allied_ids = filter_nones(allied_ids)
 
     print("Enemy heroes:", [id_to_name(hero_id, heroes) for hero_id in enemy_ids])
     print("Allied heroes:", [id_to_name(hero_id, heroes) for hero_id in allied_ids])
