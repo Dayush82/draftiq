@@ -150,6 +150,25 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   Script skips files that already exist (first run timed out). Not committed yet.
   User hand-cropped with the screenshot tool twice; still needs the box coordinates IN CODE (live crop = "face at the door").
   Top strip idea (user): cut the strip, then split into 10; boxes are NOT evenly spread (timer in the middle).
+- **Decision (user, 2026-12-17): box positions as FRACTIONS of width/height**, not fixed pixels (user: fixed pixels break
+  on other resolutions, and starting with pixels means changing it later anyway). Known limit: 16:9 vs 16:10 lay out the
+  top bar differently; only tested on 1920x1200 (16:10). Full-strip search (no positions) = later, if needed.
+  No GIMP installed: find the pixels by guess -> crop -> look -> adjust, then divide by 1920/1200.
+- 2026-12-17: `scripts/identify_hero.py` (user wrote it) recognizes Storm Spirit (id 17) from the screenshot.
+  `crop_hero_icon` cuts `image[0:80, 100:225]` (y first, then x) -> `data/screenshot/hero_icon.png`;
+  `load_heroes_icons` reuses `load_heroes()` for the real ids (127 icons; `range(1,123)` missed gaps + ids up to 155);
+  `identify_hero` resizes each icon to the box (resize wants (w, h)), score = `sum(cv2.sumElems(absdiff))` (all 3
+  channels), smallest wins (`best_score is None or score < best_score`), returns the id.
+  Claude privately tested: this simple method gets all 10 heroes in the screenshot right, badges ("i", rank) included.
+- Learned: relative paths depend on where you run from; `imread` returns None silently (-> NoneType .shape error);
+  `imwrite(where, what)` and saving to the input's name overwrites the original; `.shape` = (height, width, channels),
+  OpenCV is BGR; `float('inf')` is 8 bytes like any float (user thought it wastes memory); `[0]` = blue channel only.
+  The Haar Cascade skeleton from another AI was the wrong tool (finds "a face", not which hero): dropped.
+  "Receipt with 4 lines" and "only the blue part of the photo" explanations worked; user asks "what's the purpose" when
+  a step's reason isn't said: give the why first.
+- Cleanup done by Claude (user's call): unused param removed, root `hero_icon.png` deleted. `data/screenshot/` left
+  uncommitted (shows other players' names).
+- **Next:** all 10 boxes as fractions (measure each box, divide by 1920 / 1200), then the `r`/`d` side input -> allies/enemies.
 - Old next: `load_stratz_synergies()` in data.py -> Matchup objects (score = synergy, games = matchCount) + test.
 
 ### 2026-12-14
