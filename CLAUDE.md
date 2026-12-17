@@ -169,6 +169,19 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - Cleanup done by Claude (user's call): unused param removed, root `hero_icon.png` deleted. `data/screenshot/` left
   uncommitted (shows other players' names).
 - **Next:** all 10 boxes as fractions (measure each box, divide by 1920 / 1200), then the `r`/`d` side input -> allies/enemies.
+- 2026-12-17 later: 10-box crop done with nested loops (team starts 100 / 1145, step 138, width 125). Committed + pushed
+  with `data/screenshot/` (user: the other names were bots, fine to publish).
+- New screenshots in ~/Pictures/Screenshots: `...2026-12-17 17-54-52.png` (all slots empty), `...17-56-08.png` (user
+  HOVERING Monkey King in own slot: faded gray portrait). Locked = full color.
+- **Decision (user):** hovered heroes are ignored; only LOCKED heroes count.
+- Claude measured per box (HSV saturation mean / pixel std): saturation overlaps (locked Tiny 78 vs empty up to 86),
+  but **`box.std()` separates cleanly: locked 53-76, empty 21-38, hover 21-38** (hover looks like empty). Threshold ~45.
+- `is_locked(hero_box)` = `std() > LOCKED_MIN_STD` (45, named constant); `identify_hero` returns None when not locked.
+  Tested: strategy shot -> 10 ids (17,101,4,111,42 | 20,19,3,36,48), empty shot -> 10 None, hover shot -> 10 None.
+  Learned: std answers "is anyone there?", diff score answers "who?" (doorbell camera: motion sensor, then face);
+  a function name must match what it returns (`is_locked` was True for empty -> flipped to `>`); guard clause idea.
+  Claude fixed the indentation and removed the `imwrite` debug saving (user's call: "I know how it works").
+- **Next:** `r`/`d` side input -> allies/enemies, then feed the screenshot ids into the engine.
 - Old next: `load_stratz_synergies()` in data.py -> Matchup objects (score = synergy, games = matchCount) + test.
 
 ### 2026-12-14
