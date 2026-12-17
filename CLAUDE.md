@@ -182,6 +182,14 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   a function name must match what it returns (`is_locked` was True for empty -> flipped to `>`); guard clause idea.
   Claude fixed the indentation and removed the `imwrite` debug saving (user's call: "I know how it works").
 - **Next:** `r`/`d` side input -> allies/enemies, then feed the screenshot ids into the engine.
+- CLI now reads the draft from the screenshot (user wrote it): asks `r`/`d` until valid, `picked_heroes()` -> 10 slots
+  (None = empty), split `[:5]`/`[5:]` by side, THEN `filter_nones` (split first: None keeps slot positions). End to end
+  on example.png with `r`: recommends Lina. Learned: lists can hold None; removing items while looping skips the next one
+  (queue analogy: `[None,None,None,4,None]` -> `[4, None]`), build a new list instead. Claude renamed filter_nones vars
+  (user's call) to `hero_ids`/`picked_ids` + type hints.
+- Still open: `cli.py` (src) imports from `scripts/identify_hero.py`: move recognition into `src/draftiq/` (only works
+  when run from the repo root now); screenshot path is hard-coded in `picked_heroes()` (should be a parameter / newest
+  Steam screenshot); no test for `filter_nones` yet; reasons still say "winCount: N".
 - Old next: `load_stratz_synergies()` in data.py -> Matchup objects (score = synergy, games = matchCount) + test.
 
 ### 2026-12-14
