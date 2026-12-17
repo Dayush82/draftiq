@@ -6,6 +6,7 @@ build-backend="setuptools.build_meta"
 name = "draftiq"
 version = "0.0.1"
 requires-python = ">=3.12"
+dependencies = ["opencv-python"]
 
 [project.optional-dependencies]
 dev = ["pytest", "requests"]
