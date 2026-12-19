@@ -1,10 +1,13 @@
 from pathlib import Path
 
 import cv2
-from draftiq.data import load_heroes
+import numpy as np
 
 
 LOCKED_MIN_STD = 45
+PATTERN_MIN_SCORE = 0.8  # picked heroes score 0.88+, empty slots about 0.70
+PICKED_MIN_CONTRAST = 0.65  # picked 0.96+, hovered about 0.33
+PORTRAIT_DIR = Path("data/hero_portraits")
 SCREENSHOT_DIR = Path.home() / "Pictures" / "Screenshots"
 
 
@@ -28,20 +31,9 @@ def crop_hero_icons(image_path):
             hero_boxes.append(hero_box)
     return hero_boxes
 
-def load_hero_icon(image_path):
-    # Load the hero icon image
-    hero_icon = cv2.imread(image_path)
-    return hero_icon
-
-def load_heroes_icons():
-    heroes = load_heroes()
-    # Load the hero icon image
-    hero_icons = {}
-    for hero in heroes.keys():
-        hero_icon_path = f"data/hero_icons/{hero}.png"
-        hero_icon = load_hero_icon(hero_icon_path)
-        hero_icons[hero] = hero_icon
-    return hero_icons
+def load_portraits(folder: Path = PORTRAIT_DIR) -> list[tuple[int, np.ndarray]]:
+    """(hero id, portrait) pairs. A hero with arcanas has several: 14.png, 14_alt1.png, ..."""
+    return [(int(path.stem.split("_")[0]), cv2.imread(str(path))) for path in sorted(folder.glob("*.png"))]
 
 
 def is_locked(hero_box):
@@ -52,32 +44,35 @@ def is_locked(hero_box):
     # If the standard deviation is below a certain threshold, consider it locked
     return std_dev > LOCKED_MIN_STD
 
-def identify_hero(hero_box, hero_icons):
-    best_match = None
-    best_score = None  # Initialize with a large value for comparison
+def match_portrait(hero_box, portrait) -> tuple[float, float]:
+    """Compare a slot with a portrait: (pattern score, contrast).
 
-    if is_locked(hero_box):
-        for hero_id, hero_icon in hero_icons.items():
-            # Resize the hero icon to match the size of the cropped hero box
-            resized_hero_icon = cv2.resize(hero_icon, (hero_box.shape[1], hero_box.shape[0]))
-            # Compute the absolute difference between the cropped hero box and the resized hero icon
-            diff = cv2.absdiff(hero_box, resized_hero_icon)
-            score = sum(cv2.sumElems(diff))  # Sum of absolute differences
-            if best_score is None or score < best_score:
-                best_score = score
-                best_match = hero_id
-    else:
-        return None  # Return None if the hero is not locked
-        
-    
-    return best_match
+    Pattern ignores brightness, 1.0 = perfect. Contrast is the slot's compared with the portrait's own:
+    about 1.0 when picked, about 0.3 when only hovered (faded).
+    """
+    small = cv2.resize(portrait, (132, 74), interpolation=cv2.INTER_AREA)  # portrait size in the top bar
+    middle = hero_box[15:65, 25:100]  # skip the slanted edges
+    _, score, _, (x, y) = cv2.minMaxLoc(cv2.matchTemplate(small, middle, cv2.TM_CCOEFF_NORMED))
+    matched_part = small[y:y + middle.shape[0], x:x + middle.shape[1]]
+    return score, float(middle.std() / max(matched_part.std(), 1))
+
+
+def identify_hero(hero_box, portraits) -> int | None:
+    """The picked hero's id, or None for an empty or hovered slot."""
+    matches = [(*match_portrait(hero_box, portrait), hero_id) for hero_id, portrait in portraits]
+    score, contrast, hero_id = max(matches)
+    if score > PATTERN_MIN_SCORE:
+        return hero_id if contrast > PICKED_MIN_CONTRAST else None
+    # No clear match but the slot is bright: probably a skin we have no portrait of, so take the best guess.
+    return hero_id if is_locked(hero_box) else None
+
 
 def picked_heroes(image_path):
     hero_boxes = crop_hero_icons(str(image_path))
-    hero_icons = load_heroes_icons()
+    portraits = load_portraits()
     picked_hero_ids = []
     for hero_box in hero_boxes:
-        hero_id = identify_hero(hero_box, hero_icons)
+        hero_id = identify_hero(hero_box, portraits)
         picked_hero_ids.append(hero_id)
     return picked_hero_ids
 
