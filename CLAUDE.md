@@ -118,8 +118,16 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - **Decision (user):** all ranks, not only Legend (matches the STRATZ data); `avg_rank_tier` is kept to split later.
 - User knows `radiant_win` is the answer to predict. The query in `scripts/fetch_matches.py` (user wrote it) works.
 - **Watch out (Phase 3):** STRATZ numbers may include the same matches we test on (leakage); test on newer matches.
-- **Next:** user adds the request + print loop to `fetch_matches.py`, then fetch thousands and save them. Later: move
-  `scripts/identify_hero.py` into `src/draftiq/` (the app only runs from the repo root), test for `filter_nones`.
+- **13,308 real matches saved** in `data/matches.json` (`scripts/fetch_matches.py`: query + request by the user, saving by
+  Claude). Checked: no duplicates, always 5v5, no unknown heroes, all ranks (3,394 Legend). **Radiant won 50.9%** = the
+  number to beat. One query returns them all in ~1 s; many quick requests in a row give 429 (per-minute limit).
+- Enough data? 13k is fine for the baseline and a model with a few weights (luck: about +-0.9%); aim for ~100k (+-0.3%)
+  when comparing the AI with the baseline.
+- `score_team(team, enemies, counters, synergies)` in engine.py = sum of the five `score_hero` scores (user's idea,
+  Claude typed it + the test at the user's request). 22 tests pass.
+- **Next:** user writes `scripts/evaluate.py`: score both teams in every match, guess Radiant if its score is higher,
+  print correct / total. User should write down a guess before running it. Later: move `scripts/identify_hero.py` into
+  `src/draftiq/` (the app only runs from the repo root), test for `filter_nones`.
 
 ### 2026-12-15
 - **STRATZ works: 200** + `{'data': {'constants': {'hero': {'displayName': 'Anti-Mage'}}}}`. Bearer token header confirmed.
