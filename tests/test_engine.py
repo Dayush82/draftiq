@@ -1,5 +1,5 @@
 from draftiq.models import Hero, Matchup, Recommendation
-from draftiq.engine import score_hero, top_heroes, shrunk_score
+from draftiq.engine import score_hero, score_team, top_heroes, shrunk_score
 
 def test_score_hero_adds_counters_and_synergies():
     counters = {1: [Matchup(hero1=1, other=2, score=1, games_played=100)]}
@@ -32,3 +32,16 @@ def test_shrunk_score():
     adjusted_score = shrunk_score(matchup, trust_games=50, typical_score=36.0)
     expected_score = (10 / (10 + 50)) * 50 + (50 / (10 + 50)) * 36.0
     assert abs(adjusted_score - expected_score) < 1e-6
+
+
+def test_score_team_adds_up_all_heroes():
+    counters = {
+        1: [Matchup(hero1=1, other=3, score=2, games_played=100)],
+        2: [Matchup(hero1=2, other=3, score=-0.5, games_played=100)],
+    }
+    synergies = {
+        1: [Matchup(hero1=1, other=2, score=1, games_played=100)],
+        2: [Matchup(hero1=2, other=1, score=1, games_played=100)],
+    }
+
+    assert score_team([1, 2], enemies=[3], counters=counters, synergies=synergies) == 3.5

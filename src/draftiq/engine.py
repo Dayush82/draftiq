@@ -27,6 +27,14 @@ def score_hero(heroid:int, enemies:list[int], allies:list[int], counters:dict[in
 
     return Recommendation(heroid, score, counters_list, synergies_list)
 
+def score_team(team: list[int], enemies: list[int], counters: dict[int, list[Matchup]], synergies: dict[int, list[Matchup]]) -> float:
+    """Add up the scores of all heroes in the team (higher = better draft)."""
+    total = 0
+    for hero in team:
+        # The whole team can be passed as allies: a hero has no synergy row with itself.
+        total += score_hero(hero, enemies, team, counters, synergies).score
+    return total
+
 def top_heroes(candidates: list[int], enemies: list[int], allies: list[int], counters: dict[int, list[Matchup]], synergies: dict[int, list[Matchup]], n: int = 3) -> list[Recommendation]:
     recs = [score_hero(hero, enemies, allies, counters, synergies) for hero in candidates if hero not in enemies and hero not in allies]
     return sorted(recs, key=lambda rec: rec.score, reverse=True)[:n]
