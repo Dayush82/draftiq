@@ -98,8 +98,28 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - What worked: "receipt" (total vs lines), "contact card vs sticky note", before/after of the list contents. What didn't:
   explaining the actual - expected formula (user then coded it), and three steps in one message.
 - The numbers say how much, not why (no "he dodges Invoker's spells"): that needs another data source, later.
-- **Next:** move screenshot recognition from `scripts/identify_hero.py` into `src/draftiq/` (the app only runs from the
-  repo root now). Then a test for `filter_nones`.
+- **New hero 150 (Bex & Bogg)** added: hero list (128 now), STRATZ counters + synergies. Found because the id showed up in
+  OpenDota matches. `opendota_matchups.json` (not used by the app) still lacks it. Not in `hero_meta.json` (not a mid).
+- **Dark heroes + arcanas fixed** (user asked Claude to do it, to focus on the AI). Dark portraits (Terrorblade, Shadow
+  Fiend, Spectre, Tidehunter, Ursa) have std < 45, so `is_locked` called them empty; arcanas change the portrait (Pudge was
+  only just right). User's idea: take the portraits from the game files. `scripts/extract_hero_portraits.py` reads
+  `pak01_dir.vpk` (read-only) -> `data/hero_portraits/<id>[_variant].png`, 188 portraits. Re-run after a patch (run
+  `fetch_heroes.py` first for a new hero).
+- `identify_hero` now uses `match_portrait` (OpenCV template matching, replaces the absdiff method): pattern score > 0.8
+  and contrast > 0.65 of the portrait's own = picked. Measured: picked 0.88-0.99 / 0.96-1.0, hovered 0.85 / 0.33, empty
+  0.71 / 0.17. Fallback for unknown skins: `std` > 45 -> best guess. All 20 heroes in the real screenshots right;
+  **no real screenshot with a dark hero yet**. `data/hero_icons/` is no longer used by the app. 21 tests pass.
+- **Phase 3 started** (user). Order: 1) fetch real matches, 2) measure how often the current score picks the winner
+  (baseline), 3) logistic regression that learns the counter/synergy weights, 4) compare on unseen matches.
+- Match source: OpenDota `/explorer` (SQL) on `public_matches` (`radiant_team`, `dire_team`, `radiant_win`,
+  `avg_rank_tier`). STRATZ: several matches at once = "User is not an admin", single lookups came back null. Filter
+  `lobby_type = 7` and `game_mode = 22` (many rows are event games) and keep a small `match_id` range (timeouts).
+  No positions in these rows, so compare whole teams first. Never use data known only after the game (duration).
+- **Decision (user):** all ranks, not only Legend (matches the STRATZ data); `avg_rank_tier` is kept to split later.
+- User knows `radiant_win` is the answer to predict. The query in `scripts/fetch_matches.py` (user wrote it) works.
+- **Watch out (Phase 3):** STRATZ numbers may include the same matches we test on (leakage); test on newer matches.
+- **Next:** user adds the request + print loop to `fetch_matches.py`, then fetch thousands and save them. Later: move
+  `scripts/identify_hero.py` into `src/draftiq/` (the app only runs from the repo root), test for `filter_nones`.
 
 ### 2026-12-15
 - **STRATZ works: 200** + `{'data': {'constants': {'hero': {'displayName': 'Anti-Mage'}}}}`. Bearer token header confirmed.
