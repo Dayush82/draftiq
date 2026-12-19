@@ -12,11 +12,11 @@ def load_matchups(path="data/matchups.json") -> tuple[list[Matchup], dict[int, l
     synergies = {}
 
     for item  in data["counters"]:
-        m = Matchup(hero1=item["hero"], other= item["vs"], score=item["score"], reason=item["reason"], games_played = item.get("games_played", 0))
+        m = Matchup(hero1=item["hero"], other= item["vs"], score=item["score"], games_played = item.get("games_played", 0))
         counters.append(m)
 
     for item in data["synergies"]:
-        m = Matchup(hero1=item["hero"], other=item["with"], score=item["score"], reason=item["reason"], games_played = item.get("games_played", 0))
+        m = Matchup(hero1=item["hero"], other=item["with"], score=item["score"], games_played = item.get("games_played", 0))
         if item["hero"] not in synergies:
             synergies[item["hero"]] = []
         synergies[item["hero"]].append(m)
@@ -27,7 +27,7 @@ def load_opendota_matchups(path="data/opendota_matchups.json") -> dict[int, list
         data = json.load(f)
     data_matchups: dict[int, list[Matchup]] = {}
     for hero_id, matchups in data.items():
-        data_matchups[int(hero_id)] = [Matchup(hero1=int(hero_id), other=m["hero_id"], score=float(m["advantage"]), reason=f"because advantage: {m['advantage']}", games_played=int(m["games_played"])) for m in matchups]
+        data_matchups[int(hero_id)] = [Matchup(hero1=int(hero_id), other=m["hero_id"], score=float(m["advantage"]), games_played=int(m["games_played"])) for m in matchups]
     return data_matchups
 
 def load_heroes(opendota_path = "data/opendota_heroes.json",
@@ -67,8 +67,8 @@ def load_stratz_synergies(stratz_path = "data/stratz_matchups.json") -> dict[int
         advantage = matchups["data"]["heroStats"]["heroVsHeroMatchup"]["advantage"]
         if not advantage:
             continue
-
-        data_matchups[int (hero_id)] = [Matchup(hero1=int(hero_id), other=int(m["heroId2"]), score=float(m["synergy"]), reason=f"because winCount: {m['winCount']}", games_played=int(m.get("matchCount", 0))) for m in advantage[0]["with"]]
+        
+        data_matchups[int (hero_id)] = [Matchup(hero1=int(hero_id), other=int(m["heroId2"]), score=float(m["synergy"]), games_played=int(m.get("matchCount", 0)), win_count=int(m["winCount"])) for m in advantage[0]["with"]]
     return data_matchups
 
 def load_stratz_counters(stratz_path = "data/stratz_matchups.json") -> dict[int, list[Matchup]]:
@@ -81,5 +81,5 @@ def load_stratz_counters(stratz_path = "data/stratz_matchups.json") -> dict[int,
         if not advantage:
             continue
 
-        data_matchups[int (hero_id)] = [Matchup(hero1=int(hero_id), other=int(m["heroId2"]), score=float(m["synergy"]), reason=f"because winCount: {m['winCount']}", games_played=int(m.get("matchCount", 0))) for m in advantage[0]["vs"]]
+        data_matchups[int (hero_id)] = [Matchup(hero1=int(hero_id), other=int(m["heroId2"]), score=float(m["synergy"]), games_played=int(m.get("matchCount", 0)), win_count=int(m["winCount"])) for m in advantage[0]["vs"]]
     return data_matchups

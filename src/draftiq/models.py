@@ -13,11 +13,12 @@ class Matchup:
     other: int
     score: float
     games_played: int
-    reason: str
+    win_count: int = 0
 
 
 @dataclass
 class Recommendation:
     hero: int
     score:float
-    reasons:list[str]
+    counter: list[Matchup]
+    synergies: list[Matchup]

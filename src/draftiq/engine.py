@@ -13,18 +13,19 @@ def score_hero(heroid:int, enemies:list[int], allies:list[int], counters:dict[in
     :return: A float score representing the effectiveness of the hero in the current game context.
     """
     score = 0
-    reasons = []
+    counters_list = []
+    synergies_list = []
     for counter in counters.get(heroid, []):
         if counter.other in enemies:
             score += counter.score
-            reasons.append(counter.reason)
+            counters_list.append(counter)
 
     for synergy in synergies.get(heroid, []):
         if synergy.other in allies:
             score += synergy.score
-            reasons.append(synergy.reason)
+            synergies_list.append(synergy)
 
-    return Recommendation(heroid, score, reasons)
+    return Recommendation(heroid, score, counters_list, synergies_list)
 
 def top_heroes(candidates: list[int], enemies: list[int], allies: list[int], counters: dict[int, list[Matchup]], synergies: dict[int, list[Matchup]], n: int = 3) -> list[Recommendation]:
     recs = [score_hero(hero, enemies, allies, counters, synergies) for hero in candidates if hero not in enemies and hero not in allies]

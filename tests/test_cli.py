@@ -1,6 +1,6 @@
 import pytest
 from draftiq.cli import find_heroes, read_heroes, print_rec_heroes
-from draftiq.models import Hero, Recommendation
+from draftiq.models import Hero, Matchup, Recommendation
 
 
 test_heroes = {
@@ -45,11 +45,16 @@ def test_read_heroes_skip_messy(monkeypatch):
 
 
 def test_print_rec_heroes(capsys):
-    rec = [Recommendation(hero=2, score=3, reasons=["counters Hero1", "good with EarthShaker"])]
+    rec = [Recommendation(
+        hero=2,
+        score=2.1,
+        counter=[Matchup(hero1=2, other=1, score=3.2, games_played=100)],
+        synergies=[Matchup(hero1=2, other=4, score=-1.1, games_played=100)],
+    )]
     print_rec_heroes(rec, test_heroes)
     result = capsys.readouterr().out
 
-    assert result == "Top Heroes:\nHero2 (score 3)\n  - counters Hero1\n  - good with EarthShaker\n"
+    assert result == "Top Heroes:\nHero2 (score 2.10)\n  - 3.20% vs Hero1\n  - -1.10% with EarthShaker\n"
 
 def test_read_heroes_did_you_mean(monkeypatch):
     monkeypatch.setattr("builtins.input", lambda _: "y")

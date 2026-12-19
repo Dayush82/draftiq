@@ -51,11 +51,11 @@ def print_rec_heroes(recommendations: list[Recommendation], heroes: dict[int, He
     for recommendation in recommendations:
         name = id_to_name(recommendation.hero, heroes)
         score = recommendation.score
-        reasons = recommendation.reasons
-        print(f"{name} (score {score})")
-        for reason in reasons:
-            print(f"  - {reason}")
-
+        print(f"{name} (score {score:.2f})")
+        for counter in recommendation.counter:
+            print(f"  - {counter.score:.2f}% vs {id_to_name(counter.other, heroes)}")
+        for synergy in recommendation.synergies:
+            print(f"  - {synergy.score:.2f}% with {id_to_name(synergy.other, heroes)}")
 
 def filter_nones(hero_ids: list[int | None]) -> list[int]:
     picked_ids = []
