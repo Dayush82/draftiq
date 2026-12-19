@@ -83,6 +83,24 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: CLI works (type draft -> top 3 with score + reasons), output tested with capsys
 
 ## Session log
+### 2026-12-19
+- **Readable reasons done** (user wrote `score_hero` + the printing): `Void Spirit (score 4.13)` / `  - 2.79% vs Invoker` /
+  `  - 1.10% with Techies`. Run on the 2026-12-17 in-game screenshot; the lines add up to the total. 17 tests pass.
+- `Recommendation.reasons` (text) replaced by two lists of whole cards: `counter: list[Matchup]` (enemies) and
+  `synergies: list[Matchup]` (teammates). The engine passes facts, only `print_rec_heroes` writes sentences.
+  User kept the name `counter` (singular) and chose two decimals (`:.2f`).
+- `Matchup.reason` removed (loaders no longer write text); `Matchup.win_count: int = 0` added, filled by both STRATZ
+  loaders, not shown yet (idea: "won 153 of 249"). The hand-written reasons in `matchups.json` are no longer loaded.
+- User's design call: the loader should not need the list of all heroes just to write a name.
+- Learned: `data.py` importing from `cli.py` = circular import; STRATZ `synergy` is already actual - expected, so don't
+  subtract again; `counters = []` inside the function wipes the parameter with the same name; append the whole card, not
+  `.score`, or the hero id is lost.
+- What worked: "receipt" (total vs lines), "contact card vs sticky note", before/after of the list contents. What didn't:
+  explaining the actual - expected formula (user then coded it), and three steps in one message.
+- The numbers say how much, not why (no "he dodges Invoker's spells"): that needs another data source, later.
+- **Next:** move screenshot recognition from `scripts/identify_hero.py` into `src/draftiq/` (the app only runs from the
+  repo root now). Then a test for `filter_nones`.
+
 ### 2026-12-15
 - **STRATZ works: 200** + `{'data': {'constants': {'hero': {'displayName': 'Anti-Mage'}}}}`. Bearer token header confirmed.
   `scripts/fetch_stratz.py` sends `json={"query": """{ constants { hero(id: 1) { displayName } } }"""}`.
