@@ -25,8 +25,6 @@ def calculate_counter_difference(radiant_counter, dire_counter):
 def calculate_synergy_difference(radiant_synergy, dire_synergy):
     return radiant_synergy - dire_synergy
 
-def calculate_team_difference(counter_diff, synergy_diff):
-    return counter_diff + synergy_diff
 def load_counters_synergies():
     synergies = load_stratz_synergies()
     counters = load_stratz_counters()
