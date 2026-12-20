@@ -1,4 +1,7 @@
 import json
+from draftiq.engine import score_team
+from draftiq.data import load_stratz_counters, load_stratz_synergies
+from sklearn.linear_model import LogisticRegression
 
 def load_matches():
     with open("data/matches.json", "r", encoding="utf-8") as f:
@@ -16,16 +19,68 @@ def split_matches(matches):
 
     return training, validation, test
 
-def counter_difference(radiant_counter, dire_counter):
+def calculate_counter_difference(radiant_counter, dire_counter):
     return radiant_counter - dire_counter
 
-def synergy_difference(radiant_synergy, dire_synergy):
+def calculate_synergy_difference(radiant_synergy, dire_synergy):
     return radiant_synergy - dire_synergy
 
-def team_difference(counter_diff, synergy_diff):
+def calculate_team_difference(counter_diff, synergy_diff):
     return counter_diff + synergy_diff
+def load_counters_synergies():
+    synergies = load_stratz_synergies()
+    counters = load_stratz_counters()
+    return counters, synergies
+def calculate_radiant_counter(match):
+    radiant_score = score_team(match['radiant_team'], match['dire_team'], counters, {}, 1, 1)
+    return radiant_score
+
+def calculate_dire_counter(match):
+    dire_score = score_team(match['dire_team'], match['radiant_team'], counters, {}, 1, 1)
+    return dire_score
+
+def calculate_radiant_synergy(match):
+    radiant_score = score_team(match['radiant_team'], match['dire_team'], {}, synergies, 1, 1)
+    return radiant_score
+
+def calculate_dire_synergy(match):
+    dire_score = score_team(match['dire_team'], match['radiant_team'], {}, synergies, 1, 1)
+    return dire_score
+
+def build_data(matches):
+    
+
+    X = []
+    y = []
+    for match in matches:
+        radiant_counter = calculate_radiant_counter(match)
+        dire_counter = calculate_dire_counter(match)
+        radiant_synergy = calculate_radiant_synergy(match)
+        dire_synergy = calculate_dire_synergy(match)
+
+        counter_diff = calculate_counter_difference(radiant_counter, dire_counter)
+        synergy_diff = calculate_synergy_difference(radiant_synergy, dire_synergy)
+        diff = [counter_diff, synergy_diff]
+        X.append(diff)
+        y.append(match["radiant_win"])
+    return X, y
+
 
 matches = load_matches()
+counters, synergies = load_counters_synergies()
 training, validation, test = split_matches(matches)
+
+
+X, y = build_data(training)
+print(len(X), X[0])
+print(len(y), y[0])
+
+model = LogisticRegression()
+model.fit(X,y)
+print(model.coef_)
+
+X_val, y_val = build_data(validation)
+print(model.score(X_val, y_val))
+
 
 print(f"training: {len(training)}, validation: {len(validation)}, test: {len(test)}")
