@@ -91,7 +91,35 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - What worked: one match first, then the loop; "stack of papers + tally"; a tiny `total = 5 + 3` example for "save it in a
   variable". What didn't: two steps in one message, and tables with `prediction`.
 - Possible leakage (STRATZ numbers may include these matches): still to check on newer matches.
-- **Next:** are counters and synergies equally important? Measure each one alone, then logistic regression.
+- Measured alone: only counters 54.90%, only synergies 51.98%. `engine.py` now has `synergy_weight` and `counter_weight`
+  (default 1, so the app is unchanged). Best synergy weight 0.3 (user's guess) = 55.34%; two knobs gave 55.35%, only the
+  ratio matters. Picked on the same matches, so a bit too optimistic. `evaluate.py` now tries 190 combinations (~3 min).
+- `scripts/train.py` started: split by time (newest = test) 9315 / 1330 / 2663. User explained validation vs test correctly.
+  All matches are from one narrow id range: fetch a later week for the final exam.
+- `team_difference` adds the two differences for now. User's plan: it takes `match, counters, synergies`, calls
+  `counter_difference` and `synergy_difference` inside. It should return both numbers, not their sum.
+- User stopped tired and confused: start slowly, with one match and real numbers.
+- **Next:** finish `team_difference`; `training[0]` should give about [-3.12, 8.64]. Then logistic regression.
+- User's idea for the first "what if?" after the two simple features: draft balance (stuns, initiator, durable).
+  STRATZ has it (checked, 200, not saved to a file): `{ constants { heroes { id displayName roles { roleId level } } } }`,
+  8 roles, level 1-3, all 128 heroes in one request. Same roles as OpenDota, but OpenDota has no levels.
+- **Aim: 57% on new matches from a later week** (Claude's estimate, not a promise; 60% = dream, 80% = suspect leakage).
+  The app should show a win chance and reasons ("Storm Spirit: 54%, good against Lina"), not "score 3.75".
+- **Order:** 1) `team_difference` + first AI with two features, 2) the ideas below one at a time, judged on validation,
+  3) item tips in the app. Don't start 3 before 1 works.
+- Ideas for features (user's, all checked to exist in STRATZ unless noted):
+  - Stuns/disables and damage types: `heroStats { stats(heroIds: [2]) { heroId time matchCount stunCount disableCount
+    physicalDamage magicalDamage pureDamage castDamage } }`. Averages per hero, default looks like minute 35. Stuns and
+    disables are separate (Axe 0 stuns, 20 disables), so add both. Never use the predicted match's own numbers (leakage).
+  - How strong each hero is now (Claude's idea): `heroStats { winWeek(heroIds: [2], take: 1) { matchCount winCount } }`.
+  - Counters per rank: `heroVsHeroMatchup` with a rank filter, NOT checked if it exists.
+- Positions: `stats(groupByPosition: true, positionIds: [...])` gives matches per position (Axe 94% offlane). Good for
+  the app: `hero_meta.json` covers only 10 heroes. `matches.json` doesn't say who played where.
+- Item tips: after the draft, e.g. early BKB against much magic damage. Not for the AI (items are unknown at the draft).
+  Item win rates mislead: some are bought when already winning. `itemFullPurchase` exists, its numbers not looked at.
+- User heard from a pro that counters matter more in low rank. Counters only, without the test matches: low 54.8% (2,387),
+  middle 54.7% (5,350), high 55.4% (2,908): no visible difference. No Immortal matches, and counters mix all ranks.
+- Not committed yet: `engine.py`, `evaluate.py`, `train.py`, this log. Ask the user about keeping both knobs.
 
 ### 2026-12-19
 - **Readable reasons done** (user wrote `score_hero` + the printing): `Void Spirit (score 4.13)` / `  - 2.79% vs Invoker` /
