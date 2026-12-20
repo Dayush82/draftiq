@@ -83,6 +83,16 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: CLI works (type draft -> top 3 with score + reasons), output tested with capsys
 
 ## Session log
+### 2026-12-20
+- **Baseline measured: 54.78%** (7,290 of 13,308) with `scripts/evaluate.py` (user wrote it). Always guessing Radiant = 50.9%.
+  Claude counted it separately and got the same. The AI has to beat 54.78%.
+- User's own design: the script works out `expected_winner` ("Radiant"/"Dire"), then `guess(match, expected_winner)` checks
+  if it was right. A tie counts as Dire.
+- What worked: one match first, then the loop; "stack of papers + tally"; a tiny `total = 5 + 3` example for "save it in a
+  variable". What didn't: two steps in one message, and tables with `prediction`.
+- Possible leakage (STRATZ numbers may include these matches): still to check on newer matches.
+- **Next:** are counters and synergies equally important? Measure each one alone, then logistic regression.
+
 ### 2026-12-19
 - **Readable reasons done** (user wrote `score_hero` + the printing): `Void Spirit (score 4.13)` / `  - 2.79% vs Invoker` /
   `  - 1.10% with Techies`. Run on the 2026-12-17 in-game screenshot; the lines add up to the total. 17 tests pass.
