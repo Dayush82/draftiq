@@ -99,7 +99,11 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   not the global `training`, only `fit` on training.
 - What worked: real numbers from one match, "two bowls, the chef picks the salt". What didn't: the name "team difference"
   and the word "knob".
-- **Next:** first new idea, draft balance (stuns, initiator, durable) as a new number in `diff`, judged on validation.
+- Fetch scripts grouped by website (user's idea): `fetch_stratz.py matchups|roles`, `fetch_opendota.py heroes|matchups|matches`.
+  User wrote `fetch_roles()`; `data/stratz_roles.json` has all 128 heroes. 96 of them are disablers, so add up levels, don't count.
+- **Next:** finish `load_stratz_disablers()` in `data.py` (not committed): the `TODO` is an inner loop + `if` that finds the
+  DISABLER level. Pudge (14) = 2, Anti-Mage (1) = 0. First match: 6 - 6 = 0. Then add the team difference to `diff` and
+  compare with 54.51% on validation. User stopped tired here: start with one hero card, one small step.
   `test` is still unused: keep it for the end.
 - Earlier the same day:
 - **Baseline measured: 54.78%** (7,290 of 13,308) with `scripts/evaluate.py` (user wrote it). Always guessing Radiant = 50.9%.
