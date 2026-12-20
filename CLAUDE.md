@@ -84,6 +84,24 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 
 ## Session log
 ### 2026-12-20
+- **First AI works** (`scripts/train.py`, logistic regression, two numbers per match: counter and synergy difference).
+  Weights: counters 0.0136, synergies 0.0088 (ratio 1 : 0.65). Training 54.85%, **validation 54.51%** (1,330 matches).
+  Same validation matches: always Radiant 52.03%, equal weights 53.83%, hand-picked 2 and 0.65 54.89% (5 matches more than
+  the AI = luck, and those weights were picked with these matches included). Better weights won't reach 57%: the AI needs
+  new numbers.
+- Correction: the best hand-picked pair was counters 2, synergies 0.65 (ratio 0.33), 55.35% on all matches. The AI's ratio
+  0.65 is a coincidence, not the same result.
+- User wrote `calculate_radiant_counter`, `build_data(matches)`, `y`, the model and the validation check. Claude copied the
+  other three score functions, built the `X` loop and fixed three small bugs in `build_data` (user's call).
+- `score_team(..., counters, {})` = only counters (user's idea: empty synergies instead of weight 0). Files are loaded once:
+  all training matches take 0.8 s instead of about 44 min.
+- Learned: default values and argument position, a function needs `(match)` to run, loop over the parameter (`matches`),
+  not the global `training`, only `fit` on training.
+- What worked: real numbers from one match, "two bowls, the chef picks the salt". What didn't: the name "team difference"
+  and the word "knob".
+- **Next:** first new idea, draft balance (stuns, initiator, durable) as a new number in `diff`, judged on validation.
+  `test` is still unused: keep it for the end.
+- Earlier the same day:
 - **Baseline measured: 54.78%** (7,290 of 13,308) with `scripts/evaluate.py` (user wrote it). Always guessing Radiant = 50.9%.
   Claude counted it separately and got the same. The AI has to beat 54.78%.
 - User's own design: the script works out `expected_winner` ("Radiant"/"Dire"), then `guess(match, expected_winner)` checks
@@ -99,7 +117,6 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - `team_difference` adds the two differences for now. User's plan: it takes `match, counters, synergies`, calls
   `counter_difference` and `synergy_difference` inside. It should return both numbers, not their sum.
 - User stopped tired and confused: start slowly, with one match and real numbers.
-- **Next:** finish `team_difference`; `training[0]` should give about [-3.12, 8.64]. Then logistic regression.
 - User's idea for the first "what if?" after the two simple features: draft balance (stuns, initiator, durable).
   STRATZ has it (checked, 200, not saved to a file): `{ constants { heroes { id displayName roles { roleId level } } } }`,
   8 roles, level 1-3, all 128 heroes in one request. Same roles as OpenDota, but OpenDota has no levels.
@@ -119,7 +136,7 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   Item win rates mislead: some are bought when already winning. `itemFullPurchase` exists, its numbers not looked at.
 - User heard from a pro that counters matter more in low rank. Counters only, without the test matches: low 54.8% (2,387),
   middle 54.7% (5,350), high 55.4% (2,908): no visible difference. No Immortal matches, and counters mix all ranks.
-- Not committed yet: `engine.py`, `evaluate.py`, `train.py`, this log. Ask the user about keeping both knobs.
+- Open: ask the user about keeping both weights in `engine.py`.
 
 ### 2026-12-19
 - **Readable reasons done** (user wrote `score_hero` + the printing): `Void Spirit (score 4.13)` / `  - 2.79% vs Invoker` /
