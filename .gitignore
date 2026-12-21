@@ -1,3 +1,6 @@
 __pycache__/
 *.egg-info/
 *.env
+.env
+data/matches_patch.json
+data/matches_new.json

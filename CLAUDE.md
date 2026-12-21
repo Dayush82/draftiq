@@ -96,8 +96,16 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
   -1 Dire, 0 not picked = each hero's own patch strength ("patch bias", user's name). 166 features: **validation 57.29%**.
   Learned: `[0] * (n + 1)` needs brackets; `max(dict)` = biggest key; `list + list` glues, it doesn't add.
 - Published draft-only models report ~63-77% (older patches, lower skill, often random splits); ours is stricter.
-- **Next:** leakage check on a newer week of matches; test set only once at the very end. Open ideas: why NUKER hurts,
-  "need about one carry" can't be a plain difference.
+- Leakage check: old matches.json was played Dec 19 ~10:15, STRATZ file saved Dec 19 14:46 (possible leakage).
+  `fetch_opendota.py patch` = 11 daily slices Dec 9-19 (patch 7.42) -> `data/matches_patch.json` (153,723);
+  `fetch_opendota.py new` = 5 slices Dec 19 17:27-Dec 21 -> `data/matches_new.json` (74,084). Both local only
+  (.gitignore, re-downloadable). OpenDota returns 429 when fetched fast: wait 20 s per slice, 60 s on 429.
+- train.py now trains on matches_patch (first 90%, sorted by match id), validates on the last 10%, tests on matches_new.
+  `max_iter=1000` (ConvergenceWarning). **Validation 57.91%, clean test 57.81%**: no sign of leakage, +-0.2% by luck.
+- Talked about: epochs don't apply to LogisticRegression (fit runs until done); neural nets matched LR in other draft
+  projects, try `MLPClassifier` only as a fair experiment on the same test. Other projects' features: hero one-hot,
+  pair tables, factorization machines, player hero pool (DraftRec). Player hero pool = possible DraftIQ difference.
+- **Next:** open ideas: player's own hero pool; why NUKER hurts; "need about one carry"; use the trained model in the app.
 
 ### 2026-12-20
 - **First AI works** (`scripts/train.py`, logistic regression, two numbers per match: counter and synergy difference).
