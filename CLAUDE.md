@@ -105,7 +105,10 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - Talked about: epochs don't apply to LogisticRegression (fit runs until done); neural nets matched LR in other draft
   projects, try `MLPClassifier` only as a fair experiment on the same test. Other projects' features: hero one-hot,
   pair tables, factorization machines, player hero pool (DraftRec). Player hero pool = possible DraftIQ difference.
-- **Next:** open ideas: player's own hero pool; why NUKER hurts; "need about one carry"; use the trained model in the app.
+- User decided: **no comfort bonus / hero pool** (public matches are anonymous; strangers' data is a privacy problem).
+- **Next:** the trained AI gives the suggestions in the app. Open question left with the user: the model only answers
+  "who wins?", so how do you pick a hero with it? (Idea: try each free hero in the empty slot, ask the model for the
+  win chance, rank.) Then: save the model from train.py, load it in the CLI. User ended tired-ish: start small.
 
 ### 2026-12-20
 - **First AI works** (`scripts/train.py`, logistic regression, two numbers per match: counter and synergy difference).
