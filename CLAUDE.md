@@ -92,8 +92,12 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 - `train.py`: disable difference alone = 54.66% validation (+2 matches, noise). Claude generalised it to all 8 roles
   (`calculate_team_role`, `ROLE_NAMES`, user's call): **validation 56.02%** (was 54.51%). Weights: SUPPORT +0.035,
   NUKER -0.032, others small. Features are not scaled, so compare weights with care.
-- **Next:** test set only once at the very end. Ideas: why does SUPPORT help / NUKER hurt; "need about one carry" can't
-  be a plain difference.
+- `hero_slots(match, roles)` in train.py (user wrote it): 156 slots (`max(roles) + 1`, ids go to 155), +1 Radiant,
+  -1 Dire, 0 not picked = each hero's own patch strength ("patch bias", user's name). 166 features: **validation 57.29%**.
+  Learned: `[0] * (n + 1)` needs brackets; `max(dict)` = biggest key; `list + list` glues, it doesn't add.
+- Published draft-only models report ~63-77% (older patches, lower skill, often random splits); ours is stricter.
+- **Next:** leakage check on a newer week of matches; test set only once at the very end. Open ideas: why NUKER hurts,
+  "need about one carry" can't be a plain difference.
 
 ### 2026-12-20
 - **First AI works** (`scripts/train.py`, logistic regression, two numbers per match: counter and synergy difference).

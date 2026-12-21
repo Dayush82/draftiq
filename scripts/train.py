@@ -53,6 +53,16 @@ def calculate_team_role(team, roles, role_name):
 
     return level
 
+def hero_slots(match, roles):
+    hero_list = [0] * (max(roles) +1)
+
+    for hero_id in roles:
+        if hero_id in match['radiant_team']:
+            hero_list[hero_id] +=1
+        elif hero_id in match['dire_team']:
+            hero_list[hero_id] -=1
+    return hero_list
+
 def build_data(matches, roles):
     
 
@@ -63,6 +73,7 @@ def build_data(matches, roles):
         dire_counter = calculate_dire_counter(match)
         radiant_synergy = calculate_radiant_synergy(match)
         dire_synergy = calculate_dire_synergy(match)
+        hero_slot = hero_slots(match, roles)
 
         counter_diff = calculate_counter_difference(radiant_counter, dire_counter)
         synergy_diff = calculate_synergy_difference(radiant_synergy, dire_synergy)
@@ -70,7 +81,7 @@ def build_data(matches, roles):
                       - calculate_team_role(match['dire_team'], roles, role_name)
                       for role_name in ROLE_NAMES]
 
-        diff = [counter_diff, synergy_diff] + role_diffs
+        diff = [counter_diff, synergy_diff] + role_diffs + hero_slot
         X.append(diff)
         y.append(match["radiant_win"])
     return X, y
