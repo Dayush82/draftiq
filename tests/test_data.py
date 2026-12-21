@@ -1,6 +1,6 @@
 import json
 import pytest
-from draftiq.data import load_heroes, load_matchups, load_opendota_matchups, load_stratz_synergies, load_stratz_counters
+from draftiq.data import load_heroes, load_matchups, load_opendota_matchups, load_stratz_synergies, load_stratz_counters, load_stratz_roles
 
 
 
@@ -89,3 +89,22 @@ def test_load_stratz_counters(tmp_path):
     assert counters[1][0].score == -1.5
     assert counters[1][0].games_played == 200
     assert 5 not in counters
+
+def test_load_stratz_roles(tmp_path):
+    fake = {"data": {"constants": {"heroes": [
+        # DISABLER is not the last card (the Bane case)
+        {"id": 3, "displayName": "Bane", "roles": [
+            {"roleId": "NUKER", "level": 1},
+            {"roleId": "DISABLER", "level": 3},
+            {"roleId": "SUPPORT", "level": 2}]},
+        # no DISABLER card at all
+        {"id": 1, "displayName": "Anti-Mage", "roles": [
+            {"roleId": "CARRY", "level": 3}]},
+    ]}}}
+    path = tmp_path / "roles.json"
+    path.write_text(json.dumps(fake), encoding="utf-8")
+
+    roles = load_stratz_roles(path)
+
+    assert roles[3] == {"NUKER": 1, "DISABLER": 3, "SUPPORT": 2}
+    assert roles[1].get("DISABLER", 0) == 0

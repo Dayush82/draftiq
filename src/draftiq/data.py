@@ -83,3 +83,19 @@ def load_stratz_counters(stratz_path = "data/stratz_matchups.json") -> dict[int,
 
         data_matchups[int (hero_id)] = [Matchup(hero1=int(hero_id), other=int(m["heroId2"]), score=float(m["synergy"]), games_played=int(m.get("matchCount", 0)), win_count=int(m["winCount"])) for m in advantage[0]["vs"]]
     return data_matchups
+
+def load_stratz_roles(stratz_path: str = "data/stratz_roles.json") -> dict[int, dict[str, int]]:
+    with open(stratz_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    data_hero: dict[int, dict[str, int]] = {}
+
+    heroes = data["data"]["constants"]["heroes"]
+
+    for hero in heroes:
+        data_roles: dict[str, int] = {}
+        for roles in hero["roles"]:
+            data_roles[roles["roleId"]] = roles["level"]
+        
+        data_hero[hero["id"]] = data_roles
+    return data_hero
