@@ -83,6 +83,18 @@ Python, Ubuntu, VS Code, Git/GitHub, pytest. Start simple, expand when needed.
 4. CLI input/output. <- IN PROGRESS: CLI works (type draft -> top 3 with score + reasons), output tested with capsys
 
 ## Session log
+### 2026-12-21
+- `load_stratz_roles()` in data.py (user wrote it): hero id -> {roleId: level}, e.g. Pudge {'NUKER': 1, 'INITIATOR': 2,
+  'DURABLE': 2, 'DISABLER': 2}. Missing role = `.get(role, 0)`. Test in test_data.py by Claude (user's call). 85bd71a.
+- Learned: a list of cards can't be asked for one card's key (needs an inner loop); `else` inside the card loop
+  overwrote Bane's DISABLER 3 with 0 (save once AFTER the inner loop); a hero id is a number, look it up in `roles[...]`.
+  What worked: "stack of cards / deck can't tell its suit", the phone-book page, the hand tally of the first match (6 - 6).
+- `train.py`: disable difference alone = 54.66% validation (+2 matches, noise). Claude generalised it to all 8 roles
+  (`calculate_team_role`, `ROLE_NAMES`, user's call): **validation 56.02%** (was 54.51%). Weights: SUPPORT +0.035,
+  NUKER -0.032, others small. Features are not scaled, so compare weights with care.
+- **Next:** test set only once at the very end. Ideas: why does SUPPORT help / NUKER hurt; "need about one carry" can't
+  be a plain difference.
+
 ### 2026-12-20
 - **First AI works** (`scripts/train.py`, logistic regression, two numbers per match: counter and synergy difference).
   Weights: counters 0.0136, synergies 0.0088 (ratio 1 : 0.65). Training 54.85%, **validation 54.51%** (1,330 matches).

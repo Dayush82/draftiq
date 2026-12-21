@@ -1,6 +1,6 @@
 import json
 from draftiq.engine import score_team
-from draftiq.data import load_stratz_counters, load_stratz_synergies
+from draftiq.data import load_stratz_counters, load_stratz_synergies,load_stratz_roles
 from sklearn.linear_model import LogisticRegression
 
 def load_matches():
@@ -44,8 +44,16 @@ def calculate_radiant_synergy(match):
 def calculate_dire_synergy(match):
     dire_score = score_team(match['dire_team'], match['radiant_team'], {}, synergies, 1, 1)
     return dire_score
+ROLE_NAMES = ["CARRY", "DISABLER", "DURABLE", "ESCAPE", "INITIATOR", "NUKER", "PUSHER", "SUPPORT"]
 
-def build_data(matches):
+def calculate_team_role(team, roles, role_name):
+    level = 0
+    for hero_id in team:
+        level += roles[hero_id].get(role_name, 0)
+
+    return level
+
+def build_data(matches, roles):
     
 
     X = []
@@ -58,26 +66,34 @@ def build_data(matches):
 
         counter_diff = calculate_counter_difference(radiant_counter, dire_counter)
         synergy_diff = calculate_synergy_difference(radiant_synergy, dire_synergy)
-        diff = [counter_diff, synergy_diff]
+        role_diffs = [calculate_team_role(match['radiant_team'], roles, role_name)
+                      - calculate_team_role(match['dire_team'], roles, role_name)
+                      for role_name in ROLE_NAMES]
+
+        diff = [counter_diff, synergy_diff] + role_diffs
         X.append(diff)
         y.append(match["radiant_win"])
     return X, y
 
 
 matches = load_matches()
+roles = load_stratz_roles()
 counters, synergies = load_counters_synergies()
 training, validation, test = split_matches(matches)
 
 
-X, y = build_data(training)
+X, y = build_data(training, roles)
 print(len(X), X[0])
 print(len(y), y[0])
 
 model = LogisticRegression()
 model.fit(X,y)
-print(model.coef_)
+print("counters", round(model.coef_[0][0], 4))
+print("synergies", round(model.coef_[0][1], 4))
+for role_name, weight in zip(ROLE_NAMES, model.coef_[0][2:]):
+    print(role_name, round(weight, 4))
 
-X_val, y_val = build_data(validation)
+X_val, y_val = build_data(validation, roles)
 print(model.score(X_val, y_val))
 
 
