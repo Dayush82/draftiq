@@ -2,7 +2,7 @@ import json
 from draftiq.engine import score_team
 from draftiq.data import load_stratz_counters, load_stratz_synergies,load_stratz_roles
 from sklearn.linear_model import LogisticRegression
-
+import joblib
 def load_matches(file_path: str = "data/matches.json") -> list[dict]:
     with open(file_path, "r", encoding="utf-8") as f:
         matches = json.load(f)
@@ -116,3 +116,5 @@ print("test (after Dec 19)", model.score(X_test, y_test))
 
 
 print(f"training: {len(training)}, validation: {len(validation)}, test: {len(test)}")
+
+joblib.dump(model, "data/model.joblib")
