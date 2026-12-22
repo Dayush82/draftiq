@@ -1,6 +1,5 @@
 import json
-from draftiq.features import ROLE_NAMES, calculate_team_role, hero_slots
-from draftiq.engine import score_team
+from draftiq.features import ROLE_NAMES, draft_features
 from draftiq.data import load_stratz_counters, load_stratz_synergies,load_stratz_roles
 from sklearn.linear_model import LogisticRegression
 import joblib
@@ -21,33 +20,11 @@ def split_matches(matches):
 
     return training, validation, test
 
-def calculate_counter_difference(radiant_counter, dire_counter):
-    return radiant_counter - dire_counter
-
-def calculate_synergy_difference(radiant_synergy, dire_synergy):
-    return radiant_synergy - dire_synergy
 
 def load_counters_synergies():
     synergies = load_stratz_synergies()
     counters = load_stratz_counters()
     return counters, synergies
-def calculate_radiant_counter(match):
-    radiant_score = score_team(match['radiant_team'], match['dire_team'], counters, {}, 1, 1)
-    return radiant_score
-
-def calculate_dire_counter(match):
-    dire_score = score_team(match['dire_team'], match['radiant_team'], counters, {}, 1, 1)
-    return dire_score
-
-def calculate_radiant_synergy(match):
-    radiant_score = score_team(match['radiant_team'], match['dire_team'], {}, synergies, 1, 1)
-    return radiant_score
-
-def calculate_dire_synergy(match):
-    dire_score = score_team(match['dire_team'], match['radiant_team'], {}, synergies, 1, 1)
-    return dire_score
-
-
 
 def build_data(matches, roles):
     
@@ -55,19 +32,7 @@ def build_data(matches, roles):
     X = []
     y = []
     for match in matches:
-        radiant_counter = calculate_radiant_counter(match)
-        dire_counter = calculate_dire_counter(match)
-        radiant_synergy = calculate_radiant_synergy(match)
-        dire_synergy = calculate_dire_synergy(match)
-        hero_slot = hero_slots(match, roles)
-
-        counter_diff = calculate_counter_difference(radiant_counter, dire_counter)
-        synergy_diff = calculate_synergy_difference(radiant_synergy, dire_synergy)
-        role_diffs = [calculate_team_role(match['radiant_team'], roles, role_name)
-                      - calculate_team_role(match['dire_team'], roles, role_name)
-                      for role_name in ROLE_NAMES]
-
-        diff = [counter_diff, synergy_diff] + role_diffs + hero_slot
+        diff = draft_features(match, counters, synergies, roles)
         X.append(diff)
         y.append(match["radiant_win"])
     return X, y
