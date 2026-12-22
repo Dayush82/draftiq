@@ -1,4 +1,5 @@
 import json
+from draftiq.features import ROLE_NAMES, calculate_team_role, hero_slots
 from draftiq.engine import score_team
 from draftiq.data import load_stratz_counters, load_stratz_synergies,load_stratz_roles
 from sklearn.linear_model import LogisticRegression
@@ -45,24 +46,8 @@ def calculate_radiant_synergy(match):
 def calculate_dire_synergy(match):
     dire_score = score_team(match['dire_team'], match['radiant_team'], {}, synergies, 1, 1)
     return dire_score
-ROLE_NAMES = ["CARRY", "DISABLER", "DURABLE", "ESCAPE", "INITIATOR", "NUKER", "PUSHER", "SUPPORT"]
 
-def calculate_team_role(team, roles, role_name):
-    level = 0
-    for hero_id in team:
-        level += roles[hero_id].get(role_name, 0)
 
-    return level
-
-def hero_slots(match, roles):
-    hero_list = [0] * (max(roles) +1)
-
-    for hero_id in roles:
-        if hero_id in match['radiant_team']:
-            hero_list[hero_id] +=1
-        elif hero_id in match['dire_team']:
-            hero_list[hero_id] -=1
-    return hero_list
 
 def build_data(matches, roles):
     

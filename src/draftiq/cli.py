@@ -4,6 +4,8 @@ from draftiq.engine import top_heroes
 from scripts.identify_hero import newest_screenshot, picked_heroes
 import difflib
 
+from draftiq.features import hero_slots
+
 SKIP_WORD = "skip"
 def find_heroes(text: str, heroes: dict[int, Hero]) -> list[int]:
 
