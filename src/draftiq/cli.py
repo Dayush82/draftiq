@@ -1,10 +1,9 @@
 from draftiq.models import Hero, Recommendation
-from draftiq.data import load_heroes, load_matchups, load_opendota_matchups, load_stratz_synergies, load_stratz_counters
-from draftiq.engine import top_heroes
+from draftiq.data import load_heroes, load_stratz_counters, load_stratz_roles, load_stratz_synergies
+from draftiq.predict import rank_heroes
 from scripts.identify_hero import newest_screenshot, picked_heroes
 import difflib
-
-from draftiq.features import hero_slots
+import joblib
 
 SKIP_WORD = "skip"
 def find_heroes(text: str, heroes: dict[int, Hero]) -> list[int]:
@@ -72,6 +71,8 @@ def main():
     heroes = load_heroes()
     synergies = load_stratz_synergies()
     counters = load_stratz_counters()
+    roles = load_stratz_roles()
+    model = joblib.load("data/model.joblib")
     while True:
         which_side = input("Are you on the Radiant or Dire side? (R/D): ").strip().lower()
         if which_side in ["r", "d"]:
@@ -96,9 +97,11 @@ def main():
     print("Enemy heroes:", [id_to_name(hero_id, heroes) for hero_id in enemy_ids])
     print("Allied heroes:", [id_to_name(hero_id, heroes) for hero_id in allied_ids])
     candidates = [hero.id for hero in heroes.values() if 2 in hero.positions]  
-    recommendations = top_heroes(candidates, enemy_ids, allied_ids, counters, synergies)
+    recommendations = rank_heroes(candidates, allied_ids, enemy_ids, model, counters, synergies, roles, which_side)[:3]
 
-    print_rec_heroes(recommendations, heroes)
+    print("Top Heroes:")
+    for chance, hero_id in recommendations:
+        print(f"{id_to_name(hero_id, heroes)}: {chance:.0%}")
 
 
    
