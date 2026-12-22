@@ -1,8 +1,7 @@
 # DraftIQ
 
-A Dota 2 draft assistant. It reads the draft from a screenshot, then recommends a hero for your
-position based on counters against the enemy picks, synergy with your allies and the current patch,
-and explains why.
+A Dota 2 draft assistant for mid players. It reads the draft from a screenshot, tries each free mid
+hero on your team, and recommends the three with the highest predicted win chance.
 
 Research question: can a data-driven recommender beat simple win-rate rankings?
 
@@ -35,8 +34,26 @@ random (not time-based) splits.
    - one slot per hero (+1 Radiant, -1 Dire), so the model learns each hero's own strength this patch
 3. **Predict:** logistic regression gives the chance that Radiant wins.
 
-The CLI recommendations still use the hand-made score. Using the trained model for recommendations
-is the next step.
+4. **Recommend:** put each free mid hero in your team's empty slot, ask the model for your side's win
+   chance, and show the best three.
+
+Example output:
+
+```
+Top Heroes:
+Tinker: 61%
+Void Spirit: 58%
+Puck: 57%
+```
+
+## Limitations
+
+- Only the 10 mid heroes in `data/hero_meta.json` can be recommended.
+- The screenshot must be a full 1920x1200 Dota screen, because the hero boxes are cut out at fixed
+  positions. Other sizes can crash the app.
+- The model was trained on full 5v5 drafts. With picks still missing, use the percentages to compare
+  heroes rather than as exact win chances.
+- The app does not show the reasons behind a recommendation yet.
 
 ## Setup
 
@@ -68,13 +85,14 @@ python scripts/fetch_stratz.py matchups
 python scripts/fetch_stratz.py roles
 ```
 
-Train and test the model:
+Train and test the model (also saves it to `data/model.joblib`, which is already in the repo):
 
 ```
 python scripts/train.py
 ```
 
-Get a recommendation from your newest screenshot:
+Get a recommendation from the newest screenshot in `~/Pictures/Screenshots` (the app asks if you are
+Radiant or Dire):
 
 ```
 python -m draftiq.cli
@@ -88,10 +106,10 @@ pytest
 
 ## Project layout
 
-- `src/draftiq/`: data loading, scoring engine and CLI
+- `src/draftiq/`: data loading, scoring engine, model features, predictions and CLI
 - `scripts/`: data downloads, hero recognition, evaluation and training (network code stays here)
 - `tests/`: pytest tests with small fake data files
-- `data/`: downloaded and hand-made data (the large match files are not in git)
+- `data/`: downloaded and hand-made data and the trained model (the large match files are not in git)
 
 ## Data and fair play
 
